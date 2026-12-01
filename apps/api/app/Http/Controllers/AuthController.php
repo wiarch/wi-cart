@@ -18,16 +18,25 @@ class AuthController extends Controller
             'device_name' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $response = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
-            'id_token' => $data['id_token'],
-        ]);
-
-        $claims = $response->ok() ? $response->json() : [];
-        $validAud = in_array($claims['aud'] ?? null, config('services.google.client_ids'), true);
+        $claims = $this->verifyGoogleIdToken($data['id_token']);
+        $audiences = config('services.google.client_ids', []);
+        $aud = $claims['aud'] ?? null;
+        // Some tokens include azp (authorized party) for the web client.
+        $azp = $claims['azp'] ?? null;
+        $validAud = in_array($aud, $audiences, true) || in_array($azp, $audiences, true);
         $validIss = in_array($claims['iss'] ?? null, ['accounts.google.com', 'https://accounts.google.com'], true);
         $verified = filter_var($claims['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if (! $validAud || ! $validIss || ! $verified || empty($claims['sub']) || empty($claims['email'])) {
+            report(new \RuntimeException('Google id_token rejected: '.json_encode([
+                'aud' => $aud,
+                'azp' => $azp,
+                'iss' => $claims['iss'] ?? null,
+                'email_verified' => $claims['email_verified'] ?? null,
+                'has_sub' => ! empty($claims['sub']),
+                'has_email' => ! empty($claims['email']),
+                'accepted' => $audiences,
+            ])));
             throw ValidationException::withMessages([
                 'id_token' => ['Token de Google inválido.'],
             ]);
@@ -81,5 +90,35 @@ class AuthController extends Controller
         }
 
         return $candidate;
+    }
+
+    /**
+     * Verify Google ID token via tokeninfo. Prefer POST body to avoid URL length limits.
+     *
+     * @return array<string, mixed>
+     */
+    private function verifyGoogleIdToken(string $idToken): array
+    {
+        // Google's tokeninfo accepts id_token as query param; long JWTs can break GET.
+        // Try POST form first, then GET as fallback.
+        $response = Http::asForm()
+            ->timeout(10)
+            ->post('https://oauth2.googleapis.com/tokeninfo', [
+                'id_token' => $idToken,
+            ]);
+
+        if (! $response->ok()) {
+            $response = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
+                'id_token' => $idToken,
+            ]);
+        }
+
+        if (! $response->ok()) {
+            return [];
+        }
+
+        $json = $response->json();
+
+        return is_array($json) ? $json : [];
     }
 }

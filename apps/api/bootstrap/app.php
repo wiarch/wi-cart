@@ -8,6 +8,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
+        // Apache Alias /api → public strips /api from the path (Laravel sees
+        // /auth/google). Leave empty on VPS. Local `artisan serve`: API_PREFIX=api
+        apiPrefix: env('API_PREFIX', ''),
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
