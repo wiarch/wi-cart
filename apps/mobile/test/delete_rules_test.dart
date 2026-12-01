@@ -78,11 +78,17 @@ void main() {
 
     final saved =
         await repo.saveCartHistory(storeId: store.id, storeLocation: store.name);
-    expect(saved.total, closeTo(6, 1e-9));
-    expect(saved.storeLocation, 'Mercado');
-    final lines = await repo.historyItems(saved.id);
+    expect(saved, hasLength(1));
+    expect(saved.single.total, closeTo(6, 1e-9));
+    expect(saved.single.storeLocation, 'Mercado');
+    expect(saved.single.shoppingListId, a.id);
+    final lines = await repo.historyItems(saved.single.id);
     expect(lines.map((l) => l.name), ['Tomate']);
     expect((await repo.watchActiveLists().first).length, 2);
+    final after = await repo.watchAllItems().first;
+    final tomato = after.singleWhere((i) => i.name == 'Tomate');
+    expect(tomato.status, 'pending');
+    expect(after.singleWhere((i) => i.name == 'Pan').status, 'in_cart');
   });
 
   test('budget movement updates the watched total', () async {

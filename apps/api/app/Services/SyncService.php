@@ -35,7 +35,7 @@ class SyncService
         'categories' => ['name', 'icon', 'color'],
         'units' => ['name', 'abbreviation'],
         'products' => [
-            'name', 'description', 'category_id', 'unit_id',
+            'name', 'description', 'brand', 'barcode', 'category_id', 'unit_id',
             'base_price', 'image_path', 'image_pending',
         ],
         'stores' => ['name', 'location', 'icon', 'notes'],
@@ -46,6 +46,7 @@ class SyncService
         ],
         'purchase_histories' => [
             'shopping_list_id', 'store_location', 'purchased_at', 'total',
+            'budget_usd', 'session_spent_usd',
         ],
         'purchase_history_items' => [
             'purchase_history_id', 'product_id', 'name', 'unit_abbr',

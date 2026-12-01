@@ -31,6 +31,8 @@ class Units extends Table with SyncColumns {
 class Products extends Table with SyncColumns {
   TextColumn get name => text()();
   TextColumn get description => text().nullable()();
+  TextColumn get brand => text().nullable()();
+  TextColumn get barcode => text().nullable()();
   TextColumn get categoryId => text().named('category_id').nullable()();
   TextColumn get unitId => text().named('unit_id').nullable()();
   RealColumn get basePrice => real().named('base_price').nullable()();
@@ -91,6 +93,11 @@ class PurchaseHistories extends Table with SyncColumns {
       text().named('store_location').nullable()();
   DateTimeColumn get purchasedAt => dateTime().named('purchased_at')();
   RealColumn get total => real().withDefault(const Constant(0.0))();
+  /// Store budget snapshot when the session was saved.
+  RealColumn get budgetUsd => real().named('budget_usd').nullable()();
+  /// Real amount spent for the whole store session (same on every list ticket).
+  RealColumn get sessionSpentUsd =>
+      real().named('session_spent_usd').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -7,6 +7,7 @@ import '../../utils/streams.dart';
 import '../widgets/app_menu.dart';
 import '../theme/app_theme.dart';
 import '../widgets/add_fab.dart';
+import '../widgets/calculator_sheet.dart';
 import '../widgets/category_style.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/soft_card.dart';
@@ -71,6 +72,7 @@ class _StoresPageState extends State<StoresPage> {
       appBar: AppBar(
         title: const Text('Tiendas'),
         actions: [
+          const CalculatorButton(),
           const SyncBadge(),
           AppMenuButton(onLogout: widget.onLogout),
         ],
@@ -187,23 +189,6 @@ class _StoresPageState extends State<StoresPage> {
         if (name == null || name == store.name || !context.mounted) return;
         await scope.repo.renameStore(store.id, name);
         await scope.sync.syncNow();
-      case 'history':
-        try {
-          await scope.repo.saveCartHistory(
-            storeId: store.id,
-            storeLocation: store.name,
-          );
-          await scope.sync.syncNow();
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Carrito guardado en el historial')),
-          );
-        } on StateError {
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('El carrito de esta tienda está vacío')),
-          );
-        }
       case 'clone':
         await scope.repo.cloneStore(store.id);
         await scope.sync.syncNow();
@@ -325,14 +310,6 @@ class _StoresPageState extends State<StoresPage> {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.copy_outlined),
                     title: Text('Clonar'),
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'history',
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.history),
-                    title: Text('Guardar historial'),
                   ),
                 ),
                 PopupMenuItem(

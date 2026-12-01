@@ -1,6 +1,18 @@
 import '../data/database.dart';
 import 'quantity_math.dart';
 
+/// Remaining purchase budget after finalized spend and live extras/cart.
+///
+/// [spent] = completed-list purchase history only (not cart snapshots).
+/// Do not also subtract [extras]+[inCart] as a precomputed total.
+double budgetAvailable({
+  required double budget,
+  double spent = 0,
+  double extras = 0,
+  double inCart = 0,
+}) =>
+    budget - spent - extras - inCart;
+
 /// Value of one list item: planned qty, or bought qty when in cart.
 double itemCost(ListItem i) {
   final qty =

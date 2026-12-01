@@ -21,6 +21,7 @@ class MoneyText extends StatelessWidget {
     this.secondaryStyle,
     this.compact = false,
     this.textAlign,
+    this.showBs = true,
   });
 
   final double amountUsd;
@@ -28,6 +29,9 @@ class MoneyText extends StatelessWidget {
   final TextStyle? secondaryStyle;
   final bool compact;
   final TextAlign? textAlign;
+
+  /// When false, skip Bs conversion lines (tickets honor Configuración).
+  final bool showBs;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +44,7 @@ class MoneyText extends StatelessWidget {
 
   Widget _body(BuildContext context, ExchangeRateService rates) {
     final usd = formatUsd(amountUsd);
-    final bs = rates.toBs(amountUsd);
+    final bs = showBs ? rates.toBs(amountUsd) : null;
     final eur = rates.toEur(amountUsd);
     final sec = secondaryStyle ??
         Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -71,10 +75,16 @@ class MoneyText extends StatelessWidget {
 }
 
 /// Inline subtitle helper when ListenableBuilder parent already rebuilds.
-String moneySubtitle(ExchangeRateService rates, double amountUsd) {
+String moneySubtitle(
+  ExchangeRateService rates,
+  double amountUsd, {
+  bool showBs = true,
+}) {
   final parts = <String>[formatUsd(amountUsd)];
-  final bs = rates.toBs(amountUsd);
-  if (bs != null) parts.add(formatBs(bs));
+  if (showBs) {
+    final bs = rates.toBs(amountUsd);
+    if (bs != null) parts.add(formatBs(bs));
+  }
   final eur = rates.toEur(amountUsd);
   if (eur != null) parts.add('≈ ${formatEur(eur)}');
   return parts.join(' · ');

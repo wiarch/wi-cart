@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../services/exchange_rate_service.dart';
+import '../../services/store_budgets.dart';
 import '../../utils/spend_math.dart';
 import '../../utils/streams.dart';
 import '../theme/app_theme.dart';
@@ -17,15 +19,17 @@ typedef _Snap = (
   List<ShoppingList>,
   List<ListItem>,
   List<BudgetMovement>,
+  List<Store>,
 );
 
-/// Monthly budget vs. spent this month and what is already in the cart
-/// of active lists. Budget is stored locally (SharedPreferences) in USD.
+/// Per-store purchase budgets vs. spent this month and cart of active lists.
+/// Budgets live in SharedPreferences keyed by store id (USD).
 class BudgetPage extends StatefulWidget {
   const BudgetPage({super.key, this.onLogout});
 
   final VoidCallback? onLogout;
 
+  /// Legacy global key — no longer written; kept for old installs.
   static const prefKey = 'monthly_budget_usd';
 
   @override
@@ -33,16 +37,21 @@ class BudgetPage extends StatefulWidget {
 }
 
 class _BudgetPageState extends State<BudgetPage> {
-  double? _budgetUsd;
+  Map<String, double> _budgets = {};
+  String? _budgetStoreKey;
   Stream<_Snap>? _stream;
   final _rateCtrl = TextEditingController();
   bool _rateSeeded = false;
   static final _dateFmt = DateFormat('dd/MM HH:mm');
 
+  double? get _budgetUsd {
+    if (_budgets.isEmpty) return null;
+    return _budgets.values.fold<double>(0, (s, v) => s + v);
+  }
+
   @override
   void initState() {
     super.initState();
-    _loadBudget();
   }
 
   @override
@@ -51,54 +60,41 @@ class _BudgetPageState extends State<BudgetPage> {
     super.dispose();
   }
 
-  Future<void> _loadBudget() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (mounted) setState(() => _budgetUsd = prefs.getDouble(BudgetPage.prefKey));
+  Future<void> _reloadBudgets(List<Store> stores) async {
+    final map = await StoreBudgets.getMany(stores.map((s) => s.id));
+    if (mounted) setState(() => _budgets = map);
   }
 
-  Future<void> _setBudget(double? usd) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (usd == null) {
-      await prefs.remove(BudgetPage.prefKey);
-    } else {
-      await prefs.setDouble(BudgetPage.prefKey, usd);
-    }
-    if (mounted) setState(() => _budgetUsd = usd);
-  }
-
-  Future<void> _saveHistory() async {
-    final scope = AppScope.of(context);
-    try {
-      await scope.repo.saveCartHistory(includeExtras: true);
-      await scope.sync.syncNow();
-      if (!mounted) return;
+  Future<void> _editBudget(List<Store> stores) async {
+    if (stores.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Carrito guardado en el historial')),
+        const SnackBar(content: Text('Crea una tienda antes de asignar presupuesto')),
       );
-    } on StateError {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No hay carrito ni movimientos para guardar')),
-      );
+      return;
     }
-  }
-
-  Future<void> _editBudget() async {
     final rates = AppScope.of(context).rates;
     final rate = rates.usdToBs;
     final initial = _budgetUsd;
     final ctrl = TextEditingController(text: initial?.toStringAsFixed(2) ?? '');
     var inBs = false;
+    final selected = <String>{
+      for (final s in stores)
+        if (_budgets.containsKey(s.id)) s.id,
+    };
+    if (selected.isEmpty) {
+      selected.addAll(stores.map((s) => s.id));
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AppAlertDialog(
-          title: 'Presupuesto mensual',
+          title: 'Presupuesto por tienda',
           confirmLabel: 'Guardar',
           onCancel: () => Navigator.pop(ctx, false),
           onConfirm: () => Navigator.pop(ctx, true),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SegmentedButton<bool>(
                 showSelectedIcon: false,
@@ -110,8 +106,8 @@ class _BudgetPageState extends State<BudgetPage> {
                 onSelectionChanged: rate == null
                     ? null
                     : (s) {
-                        // Keep the same amount when switching currency.
-                        final v = double.tryParse(ctrl.text.replaceAll(',', '.'));
+                        final v =
+                            double.tryParse(ctrl.text.replaceAll(',', '.'));
                         if (v != null) {
                           ctrl.text = (inBs ? v / rate : v * rate)
                               .toStringAsFixed(2);
@@ -128,20 +124,57 @@ class _BudgetPageState extends State<BudgetPage> {
                   labelText: inBs ? 'Monto (Bs)' : 'Monto (USD)',
                 ),
               ),
+              const SizedBox(height: 12),
+              Text(
+                'Asignar a tiendas',
+                style: Theme.of(ctx).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      for (final s in stores)
+                        CheckboxListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          value: selected.contains(s.id),
+                          title: Text(s.name),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          onChanged: (v) => setD(() {
+                            if (v == true) {
+                              selected.add(s.id);
+                            } else {
+                              selected.remove(s.id);
+                            }
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
     if (ok != true) return;
-    final v = double.tryParse(ctrl.text.replaceAll(',', '.'));
-    if (v == null || v <= 0) {
-      await _setBudget(null);
+    if (selected.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Elige al menos una tienda')),
+      );
       return;
     }
-    // Store USD; convert from Bs with the active rate.
+    final v = double.tryParse(ctrl.text.replaceAll(',', '.'));
+    if (v == null || v <= 0) {
+      await StoreBudgets.setMany(selected, null);
+      await _reloadBudgets(stores);
+      return;
+    }
     final usd = inBs ? (rate == null ? null : v / rate) : v;
-    await _setBudget(usd);
+    await StoreBudgets.setMany(selected, usd);
+    await _reloadBudgets(stores);
   }
 
   Future<void> _saveRate(ExchangeRateService rates) async {
@@ -168,18 +201,22 @@ class _BudgetPageState extends State<BudgetPage> {
     final scope = AppScope.of(context);
     final repo = scope.repo;
     final rates = scope.rates;
-    _stream ??= combineLatest4(
-      repo.watchHistory(),
-      repo.watchActiveLists(),
-      repo.watchAllItems(),
-      repo.watchBudgetMovements(),
-      (
-        List<PurchaseHistory> h,
-        List<ShoppingList> l,
-        List<ListItem> i,
-        List<BudgetMovement> m,
-      ) =>
-          (h, l, i, m),
+    _stream ??= combineLatest2(
+      combineLatest4(
+        repo.watchHistory(),
+        repo.watchActiveLists(),
+        repo.watchAllItems(),
+        repo.watchBudgetMovements(),
+        (
+          List<PurchaseHistory> h,
+          List<ShoppingList> l,
+          List<ListItem> i,
+          List<BudgetMovement> m,
+        ) =>
+            (h, l, i, m),
+      ),
+      repo.watchStores(),
+      (x, List<Store> stores) => (x.$1, x.$2, x.$3, x.$4, stores),
     );
     if (!_rateSeeded && rates.usdToBs != null) {
       _rateSeeded = true;
@@ -190,14 +227,13 @@ class _BudgetPageState extends State<BudgetPage> {
         title: const Text('Presupuesto'),
         actions: [
           IconButton(
-            tooltip: 'Guardar historial',
-            icon: const Icon(Icons.history),
-            onPressed: _saveHistory,
-          ),
-          IconButton(
             tooltip: 'Editar presupuesto',
             icon: const Icon(Icons.edit_outlined),
-            onPressed: _editBudget,
+            onPressed: () async {
+              final stores = await repo.watchStores().first;
+              if (!context.mounted) return;
+              await _editBudget(stores);
+            },
           ),
           AppMenuButton(onLogout: widget.onLogout),
         ],
@@ -221,7 +257,12 @@ class _BudgetPageState extends State<BudgetPage> {
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
-                final (history, lists, items, movements) = snap.data!;
+                final (history, lists, items, movements, stores) = snap.data!;
+                final storeKey = stores.map((s) => s.id).join(',');
+                if (storeKey != _budgetStoreKey) {
+                  _budgetStoreKey = storeKey;
+                  unawaited(_reloadBudgets(stores));
+                }
                 final now = DateTime.now();
                 final monthStart = DateTime(now.year, now.month);
                 final monthEnd = DateTime(now.year, now.month + 1);
@@ -234,8 +275,11 @@ class _BudgetPageState extends State<BudgetPage> {
                     history.where((h) => inMonth(h.purchasedAt)).toList();
                 final monthMoves =
                     movements.where((m) => inMonth(m.occurredAt)).toList();
-                final spent =
-                    thisMonth.fold<double>(0, (s, h) => s + h.total);
+                // Only finalized list purchases. saveCartHistory snapshots keep
+                // cart/extras live and must not also reduce Disponible.
+                final spent = thisMonth
+                    .where((h) => h.shoppingListId != null)
+                    .fold<double>(0, (s, h) => s + h.total);
                 final extras =
                     monthMoves.fold<double>(0, (s, m) => s + m.amountUsd);
                 final activeIds = lists.map((l) => l.id).toSet();
@@ -246,6 +290,7 @@ class _BudgetPageState extends State<BudgetPage> {
                     .fold<double>(0, (s, i) => s + itemCost(i));
                 return _budgetBody(
                   context,
+                  stores,
                   spent,
                   extras,
                   inCart,
@@ -398,6 +443,7 @@ class _BudgetPageState extends State<BudgetPage> {
 
   Widget _budgetBody(
     BuildContext context,
+    List<Store> stores,
     double spent,
     double extras,
     double inCart,
@@ -406,7 +452,6 @@ class _BudgetPageState extends State<BudgetPage> {
   ) {
     final theme = Theme.of(context);
     final budget = _budgetUsd;
-    final committed = spent + extras;
     if (budget == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -416,11 +461,13 @@ class _BudgetPageState extends State<BudgetPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Define un presupuesto mensual',
+                Text('Define un presupuesto por tienda',
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
                 FilledButton(
-                    onPressed: _editBudget, child: const Text('Definir monto')),
+                  onPressed: () => _editBudget(stores),
+                  child: const Text('Definir monto'),
+                ),
               ],
             ),
           ),
@@ -428,7 +475,14 @@ class _BudgetPageState extends State<BudgetPage> {
         ],
       );
     }
-    final available = budget - committed - inCart;
+    final totalGasto = spent + extras + inCart;
+    final available = budgetAvailable(
+      budget: budget,
+      spent: spent,
+      extras: extras,
+      inCart: inCart,
+    );
+    final assigned = stores.where((s) => _budgets.containsKey(s.id)).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -439,18 +493,38 @@ class _BudgetPageState extends State<BudgetPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Presupuesto de compra', style: theme.textTheme.labelMedium),
+              Text('Presupuesto de compra (suma tiendas)',
+                  style: theme.textTheme.labelMedium),
               const SizedBox(height: 4),
               MoneyText(budget,
                   style: theme.textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.w800)),
+              if (assigned.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                for (final s in assigned)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(s.name)),
+                        MoneyText(
+                          _budgets[s.id]!,
+                          compact: true,
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
               const SizedBox(height: 16),
               Text('Gastos', style: theme.textTheme.titleSmall),
               const Divider(height: 16),
+              if (spent != 0) _row(context, 'Compras finalizadas', spent),
               _row(context, 'Movimientos extra', extras),
               _row(context, 'En carrito (listas activas)', inCart),
               const Divider(height: 16),
-              _row(context, 'Total de gasto', extras + inCart, bold: true),
+              _row(context, 'Total de gasto', totalGasto, bold: true),
               const Divider(height: 16),
               _row(context, 'Disponible', available,
                   danger: available < 0, bold: true),
@@ -468,7 +542,12 @@ class _BudgetPageState extends State<BudgetPage> {
           for (final h in thisMonth)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(_dateFmt.format(h.purchasedAt.toLocal())),
+              title: Text(
+                [
+                  if ((h.storeLocation ?? '').trim().isNotEmpty) h.storeLocation!,
+                  _dateFmt.format(h.purchasedAt.toLocal()),
+                ].join(' · '),
+              ),
               trailing: MoneyText(h.total,
                   compact: true,
                   style: theme.textTheme.bodyMedium

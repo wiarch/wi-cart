@@ -11,6 +11,7 @@ import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../services/backup_service.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/searchable_select.dart';
 
 /// Export and restore, embedded in Configuración.
 class BackupSection extends StatefulWidget {
@@ -392,13 +393,12 @@ class _BackupSectionState extends State<BackupSection> {
               : (v) => setState(() => _includeStore = v ?? false),
         ),
         if (_includeStore)
-          DropdownButtonFormField<String>(
-            initialValue:
-                _stores.any((s) => s.id == _storeId) ? _storeId : null,
-            decoration: const InputDecoration(labelText: 'Tienda'),
-            items: [
+          SearchableSelect<String?>(
+            label: 'Tienda',
+            value: _stores.any((s) => s.id == _storeId) ? _storeId : null,
+            options: [
               for (final s in _stores)
-                DropdownMenuItem(value: s.id, child: Text(s.name)),
+                SearchSelectOption(value: s.id, label: s.name),
             ],
             onChanged: (v) => setState(() => _storeId = v),
           ),

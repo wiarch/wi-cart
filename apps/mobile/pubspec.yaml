@@ -34,6 +34,30 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   drift_dev: ^2.28.1
   build_runner: ^2.4.15
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  web:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    background_color: "#DAF1DE"
+    theme_color: "#DAF1DE"
+  windows:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: assets/icon/app_icon.png
+  image_path: assets/icon/app_icon.png
+  adaptive_icon_background: "#DAF1DE"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/catalog/productos-ve.json
+    - assets/icon/app_icon.png

@@ -16,6 +16,8 @@ class Product extends Model
         'device_id',
         'name',
         'description',
+        'brand',
+        'barcode',
         'category_id',
         'unit_id',
         'base_price',

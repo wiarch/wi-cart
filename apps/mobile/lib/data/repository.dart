@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -53,6 +56,7 @@ class CartRepository {
     required String name,
     String? icon,
     String? color,
+    bool queue = true,
   }) async {
     final now = _now;
     final isCreate = id == null;
@@ -67,13 +71,15 @@ class CartRepository {
           createdAt: Value(now),
           deletedAt: const Value(null),
         ));
-    await outbox.enqueue(
-      entity: 'categories',
-      entityId: catId,
-      op: isCreate ? SyncOp.create : SyncOp.update,
-      clientUpdatedAt: now,
-      payload: {'name': name, 'icon': icon, 'color': color},
-    );
+    if (queue) {
+      await outbox.enqueue(
+        entity: 'categories',
+        entityId: catId,
+        op: isCreate ? SyncOp.create : SyncOp.update,
+        clientUpdatedAt: now,
+        payload: {'name': name, 'icon': icon, 'color': color},
+      );
+    }
     return (await (db.select(db.categories)..where((t) => t.id.equals(catId)))
         .getSingle());
   }
@@ -129,14 +135,29 @@ class CartRepository {
         .get();
   }
 
-  /// Offline predictive search: contains / prefix / fuzzy.
+  /// Offline predictive search: name / brand / barcode.
   Future<List<Product>> searchProducts(String query, {int limit = 12}) async {
     final q = _normalize(query);
     if (q.isEmpty) return [];
+    final digits = query.replaceAll(RegExp(r'\D'), '');
     final all = await getProducts();
     final scored = <({Product p, int score})>[];
     for (final p in all) {
-      final score = _nameScore(_normalize(p.name), q);
+      var score = _nameScore(_normalize(p.name), q);
+      final brand = p.brand;
+      if (brand != null && brand.isNotEmpty) {
+        final bs = _nameScore(_normalize(brand), q);
+        if (bs > score) score = bs;
+        // "[Marca] Nombre" style queries.
+        final combo = _normalize('$brand ${p.name}');
+        final cs = _nameScore(combo, q);
+        if (cs > score) score = cs;
+      }
+      final code = p.barcode;
+      if (digits.length >= 4 && code != null && code.contains(digits)) {
+        score = score < 900 ? 900 : score;
+        if (code == digits) score = 1200;
+      }
       if (score > 0) scored.add((p: p, score: score));
     }
     scored.sort((a, b) => b.score.compareTo(a.score));
@@ -233,11 +254,15 @@ class CartRepository {
     String? id,
     required String name,
     String? description,
+    String? brand,
+    String? barcode,
     String? categoryId,
     String? unitId,
     double? basePrice,
+    String? imagePath,
     String? localImagePath,
     bool imagePending = false,
+    bool sync = true,
   }) async {
     final now = _now;
     final isCreate = id == null;
@@ -246,15 +271,20 @@ class CartRepository {
         ? null
         : await (db.select(db.products)..where((t) => t.id.equals(productId)))
             .getSingleOrNull();
+    final resolvedBrand = brand ?? existing?.brand;
+    final resolvedBarcode = barcode ?? existing?.barcode;
+    final resolvedImagePath = imagePath ?? existing?.imagePath;
     final companion = ProductsCompanion(
       id: Value(productId),
       name: Value(name),
       description: Value(description),
+      brand: Value(resolvedBrand),
+      barcode: Value(resolvedBarcode),
       categoryId: Value(categoryId),
       unitId: Value(unitId),
       basePrice: Value(basePrice),
       localImagePath: Value(localImagePath ?? existing?.localImagePath),
-      imagePath: Value(existing?.imagePath),
+      imagePath: Value(resolvedImagePath),
       imagePending: Value(imagePending),
       clientUpdatedAt: Value(now),
       updatedAt: Value(now),
@@ -262,21 +292,25 @@ class CartRepository {
       deletedAt: const Value(null),
     );
     await db.into(db.products).insertOnConflictUpdate(companion);
-    await outbox.enqueue(
-      entity: 'products',
-      entityId: productId,
-      op: isCreate ? SyncOp.create : SyncOp.update,
-      clientUpdatedAt: now,
-      payload: {
-        'name': name,
-        'description': description,
-        'category_id': categoryId,
-        'unit_id': unitId,
-        'base_price': basePrice,
-        'image_pending': imagePending,
-        if (existing?.imagePath != null) 'image_path': existing!.imagePath,
-      },
-    );
+    if (sync) {
+      await outbox.enqueue(
+        entity: 'products',
+        entityId: productId,
+        op: isCreate ? SyncOp.create : SyncOp.update,
+        clientUpdatedAt: now,
+        payload: {
+          'name': name,
+          'description': description,
+          'brand': resolvedBrand,
+          'barcode': resolvedBarcode,
+          'category_id': categoryId,
+          'unit_id': unitId,
+          'base_price': basePrice,
+          'image_pending': imagePending,
+          if (resolvedImagePath != null) 'image_path': resolvedImagePath,
+        },
+      );
+    }
     return (await (db.select(db.products)..where((t) => t.id.equals(productId)))
         .getSingle());
   }
@@ -972,6 +1006,10 @@ class CartRepository {
     }
 
     final historyId = _uuid.v4();
+    final storeName = await _historyStoreLabel(
+      storeId: list.storeId,
+      storeLocation: list.storeLocation,
+    );
 
     await db.transaction(() async {
       await (db.update(db.shoppingLists)..where((t) => t.id.equals(listId)))
@@ -996,6 +1034,7 @@ class CartRepository {
             PurchaseHistoriesCompanion.insert(
               id: historyId,
               shoppingListId: Value(listId),
+              storeLocation: Value(storeName),
               purchasedAt: now,
               total: Value(total),
               clientUpdatedAt: now,
@@ -1010,6 +1049,7 @@ class CartRepository {
         clientUpdatedAt: now,
         payload: {
           'shopping_list_id': listId,
+          'store_location': storeName,
           'purchased_at': now.toIso8601String(),
           'total': total,
         },
@@ -1058,21 +1098,24 @@ class CartRepository {
         .getSingle());
   }
 
-  /// One history row for every in-cart item of the active lists.
-  /// [storeId] limits it to that store. [includeExtras] adds this month's
-  /// manual budget movements. Lists stay active.
-  Future<PurchaseHistory> saveCartHistory({
+  /// One history ticket per shopping list that has cart items.
+  /// Same [purchasedAt] batches them under one store session in the UI.
+  /// [storeId] limits it to that store. Lists stay active.
+  Future<List<PurchaseHistory>> saveCartHistory({
     String? storeId,
     String? storeLocation,
     bool includeExtras = false,
+    DateTime? purchasedAt,
+    double? budgetUsd,
+    double? sessionSpentUsd,
   }) async {
     final lists = await (db.select(db.shoppingLists)
           ..where((t) => t.deletedAt.isNull() & t.status.equals('active')))
         .get();
-    final listIds = lists
+    final scoped = lists
         .where((l) => storeId == null || l.storeId == storeId)
-        .map((l) => l.id)
-        .toSet();
+        .toList();
+    final listIds = scoped.map((l) => l.id).toSet();
     final cart = listIds.isEmpty
         ? <ListItem>[]
         : await (db.select(db.listItems)
@@ -1082,81 +1125,140 @@ class CartRepository {
                   t.shoppingListId.isIn(listIds)))
             .get();
 
+    final byList = <String, List<ListItem>>{};
+    for (final i in cart) {
+      byList.putIfAbsent(i.shoppingListId, () => []).add(i);
+    }
+
     final extras = <BudgetMovement>[];
     if (includeExtras) {
-      final now = DateTime.now();
-      final start = DateTime(now.year, now.month);
-      final end = DateTime(now.year, now.month + 1);
+      final localNow = DateTime.now();
+      final start = DateTime(localNow.year, localNow.month);
+      final end = DateTime(localNow.year, localNow.month + 1);
       final moves = await db.select(db.budgetMovements).get();
       extras.addAll(moves.where((m) {
         final d = m.occurredAt.toLocal();
         return !d.isBefore(start) && d.isBefore(end);
       }));
     }
-    if (cart.isEmpty && extras.isEmpty) {
+    if (byList.isEmpty && extras.isEmpty) {
       throw StateError('Carrito vacío');
     }
 
     final now = _now;
-    final historyId = _uuid.v4();
-    var total = 0.0;
-    for (final i in cart) {
-      final qty = i.qtyBought ?? i.qtyPlanned;
-      total += lineTotal(
-          qty: qty, unitAbbr: i.unitAbbr, unitPrice: i.unitPrice ?? 0);
-    }
-    for (final m in extras) {
-      total += m.amountUsd;
-    }
+    final at = (purchasedAt ?? now).toUtc();
+    final label = await _historyStoreLabel(
+      storeId: storeId,
+      storeLocation: storeLocation,
+      lists: scoped,
+    );
+    final createdIds = <String>[];
 
     await db.transaction(() async {
-      await db.into(db.purchaseHistories).insert(
-            PurchaseHistoriesCompanion.insert(
-              id: historyId,
-              storeLocation: Value(storeLocation),
-              purchasedAt: now,
-              total: Value(total),
-              clientUpdatedAt: now,
-              updatedAt: now,
-              createdAt: now,
-            ),
+      for (final list in scoped) {
+        final items = byList[list.id];
+        if (items == null || items.isEmpty) continue;
+        var total = 0.0;
+        for (final i in items) {
+          final qty = i.qtyBought ?? i.qtyPlanned;
+          total += lineTotal(
+              qty: qty, unitAbbr: i.unitAbbr, unitPrice: i.unitPrice ?? 0);
+        }
+        final historyId = _uuid.v4();
+        createdIds.add(historyId);
+        await db.into(db.purchaseHistories).insert(
+              PurchaseHistoriesCompanion.insert(
+                id: historyId,
+                shoppingListId: Value(list.id),
+                storeLocation: Value(label),
+                purchasedAt: at,
+                total: Value(total),
+                budgetUsd: Value(budgetUsd),
+                sessionSpentUsd: Value(sessionSpentUsd),
+                clientUpdatedAt: now,
+                updatedAt: now,
+                createdAt: now,
+              ),
+            );
+        await outbox.enqueue(
+          entity: 'purchase_histories',
+          entityId: historyId,
+          op: SyncOp.update,
+          clientUpdatedAt: now,
+          payload: {
+            'shopping_list_id': list.id,
+            'store_location': label,
+            'purchased_at': at.toIso8601String(),
+            'total': total,
+            'budget_usd': budgetUsd,
+            'session_spent_usd': sessionSpentUsd,
+          },
+        );
+        for (final i in items) {
+          await _historyLine(
+            historyId: historyId,
+            now: now,
+            name: i.name,
+            productId: i.productId,
+            unitAbbr: i.unitAbbr,
+            qty: i.qtyBought ?? i.qtyPlanned,
+            unitPrice: i.unitPrice,
           );
-      await outbox.enqueue(
-        entity: 'purchase_histories',
-        entityId: historyId,
-        op: SyncOp.update,
-        clientUpdatedAt: now,
-        payload: {
-          'store_location': storeLocation,
-          'purchased_at': now.toIso8601String(),
-          'total': total,
-        },
-      );
-      for (final i in cart) {
-        await _historyLine(
-          historyId: historyId,
-          now: now,
-          name: i.name,
-          productId: i.productId,
-          unitAbbr: i.unitAbbr,
-          qty: i.qtyBought ?? i.qtyPlanned,
-          unitPrice: i.unitPrice,
-        );
+        }
+        // Return cart lines to the list (pending) after the ticket is saved.
+        for (final i in items) {
+          await setItemStatus(i, 'pending');
+        }
       }
-      for (final m in extras) {
-        await _historyLine(
-          historyId: historyId,
-          now: now,
-          name: m.label,
-          qty: 1,
-          unitPrice: m.amountUsd,
+
+      if (extras.isNotEmpty) {
+        var total = 0.0;
+        for (final m in extras) {
+          total += m.amountUsd;
+        }
+        final historyId = _uuid.v4();
+        createdIds.add(historyId);
+        await db.into(db.purchaseHistories).insert(
+              PurchaseHistoriesCompanion.insert(
+                id: historyId,
+                storeLocation: Value(label),
+                purchasedAt: at,
+                total: Value(total),
+                budgetUsd: Value(budgetUsd),
+                sessionSpentUsd: Value(sessionSpentUsd),
+                clientUpdatedAt: now,
+                updatedAt: now,
+                createdAt: now,
+              ),
+            );
+        await outbox.enqueue(
+          entity: 'purchase_histories',
+          entityId: historyId,
+          op: SyncOp.update,
+          clientUpdatedAt: now,
+          payload: {
+            'store_location': label,
+            'purchased_at': at.toIso8601String(),
+            'total': total,
+            'budget_usd': budgetUsd,
+            'session_spent_usd': sessionSpentUsd,
+          },
         );
+        for (final m in extras) {
+          await _historyLine(
+            historyId: historyId,
+            now: now,
+            name: m.label,
+            qty: 1,
+            unitPrice: m.amountUsd,
+          );
+        }
       }
     });
 
-    return (await (db.select(db.purchaseHistories)
-          ..where((t) => t.id.equals(historyId)))
-        .getSingle());
+    return (db.select(db.purchaseHistories)
+          ..where((t) => t.id.isIn(createdIds)))
+        .get();
   }
 
   Future<void> _historyLine({
@@ -1236,9 +1338,138 @@ class CartRepository {
         .get();
   }
 
+  /// Title for a history row: store name when known.
+  Future<String> _historyStoreLabel({
+    String? storeId,
+    String? storeLocation,
+    Iterable<ShoppingList>? lists,
+  }) async {
+    final explicit = storeLocation?.trim();
+    if (explicit != null && explicit.isNotEmpty) return explicit;
+
+    if (storeId != null) {
+      final store = await (db.select(db.stores)
+            ..where((t) => t.id.equals(storeId) & t.deletedAt.isNull()))
+          .getSingleOrNull();
+      final name = store?.name.trim();
+      if (name != null && name.isNotEmpty) return name;
+    }
+
+    final names = <String>{};
+    for (final list in lists ?? const <ShoppingList>[]) {
+      final fromList = list.storeLocation?.trim();
+      if (fromList != null && fromList.isNotEmpty) {
+        names.add(fromList);
+        continue;
+      }
+      final sid = list.storeId;
+      if (sid == null) continue;
+      final store = await (db.select(db.stores)
+            ..where((t) => t.id.equals(sid) & t.deletedAt.isNull()))
+          .getSingleOrNull();
+      final name = store?.name.trim();
+      if (name != null && name.isNotEmpty) names.add(name);
+    }
+    if (names.isEmpty) return 'Compra';
+    if (names.length == 1) return names.first;
+    return names.join(', ');
+  }
+
   Future<void> ensureDefaults() async {
     await ensureDefaultUnits();
     await ensureDefaultCategories();
+    await ensureVeProductCatalog();
+    await _dropPendingCatalogSeeds();
+  }
+
+  static const _veCatalogAsset = 'assets/catalog/productos-ve.json';
+  static const _veCatalogFlag = 've_catalog_seeded_v1';
+
+  /// Seeds Venezuelan supermarket products into local SQLite (no outbox).
+  Future<void> ensureVeProductCatalog() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_veCatalogFlag) == true) {
+      // Still fill gaps if user wiped products but kept prefs.
+      final count = await db
+          .customSelect('SELECT COUNT(*) AS c FROM products WHERE deleted_at IS NULL')
+          .getSingle();
+      final n = count.read<int>('c');
+      if (n >= 50) return;
+    }
+
+    late final Map<String, dynamic> doc;
+    try {
+      final raw = await rootBundle.loadString(_veCatalogAsset);
+      doc = jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return;
+    }
+    final rows = doc['products'];
+    if (rows is! List || rows.isEmpty) return;
+
+    final cats = await getCategories();
+    String? catIdFor(String? label) {
+      final t = (label ?? '').toLowerCase();
+      String want = 'Comestibles';
+      if (t.contains('láct') || t.contains('lact')) want = 'Lácteos';
+      if (t.contains('limp') || t.contains('higien')) want = 'Limpieza';
+      if (t.contains('fruta') ||
+          t.contains('verdura') ||
+          t.contains('huevo') ||
+          t.contains('fresco')) {
+        want = 'Huevos, fruta y verdura';
+      }
+      return cats.where((c) => c.name == want).map((c) => c.id).firstOrNull;
+    }
+
+    final units = await (db.select(db.units)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
+    final unitUn = units
+        .where((u) => u.abbreviation == 'un')
+        .map((u) => u.id)
+        .firstOrNull;
+
+    final now = _now;
+    for (final raw in rows) {
+      if (raw is! Map) continue;
+      final map = Map<String, dynamic>.from(raw);
+      final id = map['id']?.toString();
+      final name = map['nombre']?.toString().trim();
+      if (id == null || name == null || name.isEmpty) continue;
+      final brandRaw = map['marca']?.toString().trim();
+      final barcodeRaw = map['codigo_barras']?.toString().trim();
+      final imageRaw = map['imagen_url']?.toString().trim();
+      final brand = (brandRaw == null || brandRaw.isEmpty) ? null : brandRaw;
+      final barcode =
+          (barcodeRaw == null || barcodeRaw.isEmpty) ? null : barcodeRaw;
+      final image = (imageRaw == null || imageRaw.isEmpty) ? null : imageRaw;
+      final price = map['precio_usd'];
+      final double? basePrice = price is num
+          ? price.toDouble()
+          : double.tryParse(price?.toString() ?? '');
+      final existing = await (db.select(db.products)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (existing != null && existing.deletedAt == null) continue;
+      await db.into(db.products).insertOnConflictUpdate(ProductsCompanion(
+            id: Value(id),
+            name: Value(name),
+            description: Value(map['categoria']?.toString()),
+            brand: Value(brand),
+            barcode: Value(barcode),
+            categoryId: Value(catIdFor(map['categoria']?.toString())),
+            unitId: Value(unitUn),
+            basePrice: Value(basePrice),
+            imagePath: Value(image),
+            imagePending: const Value(false),
+            clientUpdatedAt: Value(now),
+            updatedAt: Value(now),
+            createdAt: Value(existing?.createdAt ?? now),
+            deletedAt: const Value(null),
+          ));
+    }
+    await prefs.setBool(_veCatalogFlag, true);
   }
 
   Future<void> ensureDefaultUnits() async {
@@ -1258,13 +1489,6 @@ class CartRepository {
             updatedAt: now,
             createdAt: now,
           ));
-      await outbox.enqueue(
-        entity: 'units',
-        entityId: id,
-        op: SyncOp.update,
-        clientUpdatedAt: now,
-        payload: {'name': u.$1, 'abbreviation': u.$2},
-      );
     }
   }
 
@@ -1274,8 +1498,50 @@ class CartRepository {
         .get();
     if (existing.isNotEmpty) return;
     for (final c in defaultCategories) {
-      await upsertCategory(name: c.$1, icon: c.$2, color: c.$3);
+      await upsertCategory(name: c.$1, icon: c.$2, color: c.$3, queue: false);
     }
+  }
+
+  /// Built-in units and categories live only on the device.
+  /// Older builds enqueued them, so a fresh open left the sync queue stuck.
+  Future<void> _dropPendingCatalogSeeds() async {
+    final pending = await outbox.pending();
+    for (final row in pending) {
+      if (row.entity == 'units' && _isDefaultUnitPayload(row.payloadJson)) {
+        await outbox.remove(row.id);
+      } else if (row.entity == 'categories' &&
+          _isDefaultCategoryPayload(row.payloadJson)) {
+        await outbox.remove(row.id);
+      }
+    }
+  }
+
+  bool _isDefaultUnitPayload(String raw) {
+    final map = _payloadMap(raw);
+    if (map == null) return false;
+    if (map.keys.any((k) => k != 'name' && k != 'abbreviation')) return false;
+    return defaultUnits.any(
+      (u) => u.$1 == map['name'] && u.$2 == map['abbreviation'],
+    );
+  }
+
+  bool _isDefaultCategoryPayload(String raw) {
+    final map = _payloadMap(raw);
+    if (map == null) return false;
+    if (map.keys.any((k) => k != 'name' && k != 'icon' && k != 'color')) {
+      return false;
+    }
+    return defaultCategories.any(
+      (c) => c.$1 == map['name'] && c.$2 == map['icon'] && c.$3 == map['color'],
+    );
+  }
+
+  Map<String, dynamic>? _payloadMap(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    return null;
   }
 
   /// True when the device has shopping data that is not just default units.
@@ -1287,7 +1553,7 @@ class CartRepository {
       return rows.isNotEmpty;
     }
 
-    if (await any('products')) return true;
+    // Built-in VE catalog products alone are not guest shopping content.
     if (await any('stores')) return true;
     if (await any('shopping_lists')) return true;
     if (await any('list_items')) return true;
@@ -1301,12 +1567,14 @@ class CartRepository {
     final prev = prefs.getString('local_user_id');
     if (prev != null && newUserId != null && prev != newUserId) {
       await db.wipeAllUserData();
+      await prefs.remove(_veCatalogFlag);
     }
     if (newUserId != null) {
       await prefs.setString('local_user_id', newUserId);
     } else {
       await prefs.remove('local_user_id');
       await db.wipeAllUserData();
+      await prefs.remove(_veCatalogFlag);
     }
   }
 }

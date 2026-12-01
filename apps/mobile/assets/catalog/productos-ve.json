@@ -1,0 +1,2015 @@
+{
+  "source": "wicart-ve-fallback",
+  "note": "Offline curated VE supermarket catalog. Replace via fetch-productos-ve.mjs when OFF is up.",
+  "generated_at": "2026-12-01T01:07:57.892Z",
+  "count": 223,
+  "products": [
+    {
+      "id": "1f068442-504c-5aeb-af17-8e2276e6c5f8",
+      "codigo_barras": "7591001115109",
+      "nombre": "Harina de Maíz Precocida",
+      "marca": "PAN",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 1.45
+    },
+    {
+      "id": "a967d7ab-7783-57da-a794-9b7bddcb79fb",
+      "codigo_barras": "7591001115116",
+      "nombre": "Harina de Maíz Precocida 1kg",
+      "marca": "PAN",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 1.55
+    },
+    {
+      "id": "f3f58849-f30a-58fc-a771-2285caf72d73",
+      "codigo_barras": "7591001120103",
+      "nombre": "Avena en Hojuelas",
+      "marca": "Quaker",
+      "categoria": "Cereales",
+      "imagen_url": null,
+      "precio_usd": 2.1
+    },
+    {
+      "id": "29df3e88-ef66-534c-a850-f530568020c8",
+      "codigo_barras": "7591001130201",
+      "nombre": "Arroz Extra",
+      "marca": "Mary",
+      "categoria": "Granos",
+      "imagen_url": null,
+      "precio_usd": 1.35
+    },
+    {
+      "id": "3937c231-1c50-582c-a2c2-35361553f242",
+      "codigo_barras": "7591001130218",
+      "nombre": "Arroz Premium",
+      "marca": "Primor",
+      "categoria": "Granos",
+      "imagen_url": null,
+      "precio_usd": 1.5
+    },
+    {
+      "id": "8174bc51-115c-5848-acff-cf73a9501163",
+      "codigo_barras": "7591001140300",
+      "nombre": "Pasta Spaghetti",
+      "marca": "Primor",
+      "categoria": "Pastas",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "162b73e9-08be-569a-ac98-a2acabc745b6",
+      "codigo_barras": "7591001140317",
+      "nombre": "Pasta Corta",
+      "marca": "Primor",
+      "categoria": "Pastas",
+      "imagen_url": null,
+      "precio_usd": 1.15
+    },
+    {
+      "id": "9de3857a-e973-5413-ac55-7ca0610c905f",
+      "codigo_barras": "7591001140324",
+      "nombre": "Pasta Larga",
+      "marca": "Ronco",
+      "categoria": "Pastas",
+      "imagen_url": null,
+      "precio_usd": 1.25
+    },
+    {
+      "id": "5a5c4d2f-5917-5181-a91c-78caf22fd82f",
+      "codigo_barras": "7591001150409",
+      "nombre": "Azúcar Refinada",
+      "marca": "Central El Palmar",
+      "categoria": "Azúcares",
+      "imagen_url": null,
+      "precio_usd": 1.1
+    },
+    {
+      "id": "aeb94da5-eca8-53a3-a534-dd17e512569b",
+      "codigo_barras": "7591001150416",
+      "nombre": "Azúcar Morena",
+      "marca": "Central El Palmar",
+      "categoria": "Azúcares",
+      "imagen_url": null,
+      "precio_usd": 1.15
+    },
+    {
+      "id": "16b7a5c1-f285-5ce0-a706-074495750d72",
+      "codigo_barras": "7591001160508",
+      "nombre": "Aceite de Maíz",
+      "marca": "Mazeite",
+      "categoria": "Aceites",
+      "imagen_url": null,
+      "precio_usd": 2.8
+    },
+    {
+      "id": "5474befe-f770-5762-ab5a-37dfbf63330d",
+      "codigo_barras": "7591001160515",
+      "nombre": "Aceite Vegetal",
+      "marca": "Vatel",
+      "categoria": "Aceites",
+      "imagen_url": null,
+      "precio_usd": 2.5
+    },
+    {
+      "id": "3ed695e0-be3f-567a-a0be-4281db3a9107",
+      "codigo_barras": "7591001160522",
+      "nombre": "Aceite de Girasol",
+      "marca": "Lider",
+      "categoria": "Aceites",
+      "imagen_url": null,
+      "precio_usd": 2.6
+    },
+    {
+      "id": "d76cb395-65f6-5aa5-a77d-e59743eaced0",
+      "codigo_barras": "7591001170607",
+      "nombre": "Sal Refinada",
+      "marca": "Salmarina",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 0.55
+    },
+    {
+      "id": "2e95487d-8ce6-54a6-a891-694a8f2552ee",
+      "codigo_barras": "7591001170614",
+      "nombre": "Sal con Yodo",
+      "marca": "Dos Anclas",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 0.6
+    },
+    {
+      "id": "9bec8312-b095-5379-ac64-470eab7f8e2c",
+      "codigo_barras": "7591001201001",
+      "nombre": "Leche Completa en Polvo",
+      "marca": "Klim",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 4.2
+    },
+    {
+      "id": "b7d64cb8-2113-5372-a27a-5ec62848575e",
+      "codigo_barras": "7591001201018",
+      "nombre": "Leche Completa en Polvo",
+      "marca": "Nido",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 4.5
+    },
+    {
+      "id": "55f00336-2009-5564-abee-7468f6e186d8",
+      "codigo_barras": "7591001201025",
+      "nombre": "Leche Descremada",
+      "marca": "Parmalat",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "53c60dc8-a55d-5a85-abe2-c0cb3592da51",
+      "codigo_barras": "7591001201032",
+      "nombre": "Leche Entera UHT",
+      "marca": "La Campiña",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.7
+    },
+    {
+      "id": "9bb9022d-0752-52ea-a81f-3d41119b70ae",
+      "codigo_barras": "7591001201049",
+      "nombre": "Leche Entera UHT",
+      "marca": "Indulac",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.65
+    },
+    {
+      "id": "2aa9f603-51df-5787-a900-3a90fec93fdc",
+      "codigo_barras": "7591001211109",
+      "nombre": "Yogurt Natural",
+      "marca": "Alpina",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "e4a184d6-ea92-5609-a917-75da97eea644",
+      "codigo_barras": "7591001211116",
+      "nombre": "Yogurt Fresa",
+      "marca": "Alpina",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.45
+    },
+    {
+      "id": "cf203cb6-6988-513a-a7ce-a6ab10b6f474",
+      "codigo_barras": "7591001211123",
+      "nombre": "Yogurt Bebible",
+      "marca": "Danone",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.35
+    },
+    {
+      "id": "5bbf343b-c2fb-57d0-a0db-5f3549903784",
+      "codigo_barras": "7591001221208",
+      "nombre": "Queso Blanco Pasteurized",
+      "marca": "Paisa",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 3.2
+    },
+    {
+      "id": "13d4ce1b-4e12-575f-a580-b01badd6bae2",
+      "codigo_barras": "7591001221215",
+      "nombre": "Queso Amarillo",
+      "marca": "Kraft",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 3.8
+    },
+    {
+      "id": "a2abeadc-5c1a-5068-af55-c8452f866e6e",
+      "codigo_barras": "7591001221222",
+      "nombre": "Queso Crema",
+      "marca": "Philadelphia",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 2.9
+    },
+    {
+      "id": "39d4f174-53c0-517f-a7ef-343c6a42fcd0",
+      "codigo_barras": "7591001231307",
+      "nombre": "Mantequilla",
+      "marca": "Mavesa",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 2.4
+    },
+    {
+      "id": "1916350c-1f8b-5229-aeff-3e42db3bbc39",
+      "codigo_barras": "7591001231314",
+      "nombre": "Margarina",
+      "marca": "Mavesa",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.9
+    },
+    {
+      "id": "c2b6fb5c-ab2e-569c-a8eb-ffe2099fde70",
+      "codigo_barras": "7591001231321",
+      "nombre": "Margarina",
+      "marca": "Dorada",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.7
+    },
+    {
+      "id": "a12e785b-e062-5a07-a311-bab8446c7e4c",
+      "codigo_barras": "7591001302002",
+      "nombre": "Cerveza Polar Pilsen",
+      "marca": "Polar",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 0.95
+    },
+    {
+      "id": "7ab567b7-e5c2-5cb6-a7df-fd9ddd743507",
+      "codigo_barras": "7591001302019",
+      "nombre": "Cerveza Polar Light",
+      "marca": "Polar",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 0.95
+    },
+    {
+      "id": "13b127a9-3ceb-57a9-a835-31a880f71a43",
+      "codigo_barras": "7591001302026",
+      "nombre": "Cerveza Solera",
+      "marca": "Solera",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.05
+    },
+    {
+      "id": "06c26579-4204-50a7-a610-57bbe7362ab1",
+      "codigo_barras": "7591001302033",
+      "nombre": "Cerveza Regional",
+      "marca": "Regional",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 0.9
+    },
+    {
+      "id": "51bfe9f5-2f18-5614-a15c-d5714cc80514",
+      "codigo_barras": "7591001312101",
+      "nombre": "Refresco Coca-Cola",
+      "marca": "Coca-Cola",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "ef89c4b3-b7ea-5840-a7bd-4daf3bad7804",
+      "codigo_barras": "7591001312118",
+      "nombre": "Refresco Pepsi",
+      "marca": "Pepsi",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.15
+    },
+    {
+      "id": "809d3058-bb03-5776-ae81-3f86e4768701",
+      "codigo_barras": "7591001312125",
+      "nombre": "Refresco Hit",
+      "marca": "Hit",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1
+    },
+    {
+      "id": "bf55a4d4-2943-559f-ae9c-d21ee541ac10",
+      "codigo_barras": "7591001312132",
+      "nombre": "Refresco Frescolita",
+      "marca": "Frescolita",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1
+    },
+    {
+      "id": "70939b6e-9384-554e-aac9-c25540e9ced9",
+      "codigo_barras": "7591001312149",
+      "nombre": "Refresco Chinotto",
+      "marca": "Chinotto",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.05
+    },
+    {
+      "id": "5326fcb9-1220-5fe5-a07c-c2d8cec80b44",
+      "codigo_barras": "7591001322209",
+      "nombre": "Jugo de Naranja",
+      "marca": "Yuky",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "f8ba3dc6-01f8-57e1-a15a-e351a330ff5c",
+      "codigo_barras": "7591001322216",
+      "nombre": "Jugo de Manzana",
+      "marca": "Yuky",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "68a090aa-376e-5f1b-abdd-98b245526661",
+      "codigo_barras": "7591001322223",
+      "nombre": "Jugo de Parchita",
+      "marca": "Yuky",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.35
+    },
+    {
+      "id": "844cc02f-417f-5ad1-a608-5bdb77d369b2",
+      "codigo_barras": "7591001332308",
+      "nombre": "Agua Mineral",
+      "marca": "Minalba",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 0.7
+    },
+    {
+      "id": "6228275e-de24-5d37-a511-97439430f642",
+      "codigo_barras": "7591001332315",
+      "nombre": "Agua Purificada",
+      "marca": "Nestlé Pure Life",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 0.65
+    },
+    {
+      "id": "87ea6be1-87b8-502b-af8f-48302e559b6c",
+      "codigo_barras": "7591001342407",
+      "nombre": "Malta Regional",
+      "marca": "Regional",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 0.85
+    },
+    {
+      "id": "54cef617-e557-5d3c-a408-4e7665381015",
+      "codigo_barras": "7591001342414",
+      "nombre": "Malta Polar",
+      "marca": "Polar",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 0.85
+    },
+    {
+      "id": "825dc0e2-abe4-5b18-aac7-3cef83edd928",
+      "codigo_barras": "7591001403003",
+      "nombre": "Café Molido",
+      "marca": "Fama de América",
+      "categoria": "Café",
+      "imagen_url": null,
+      "precio_usd": 3.5
+    },
+    {
+      "id": "cd7372c5-39eb-5a4d-a844-53a3f72cba8b",
+      "codigo_barras": "7591001403010",
+      "nombre": "Café Molido",
+      "marca": "Madrid",
+      "categoria": "Café",
+      "imagen_url": null,
+      "precio_usd": 3.2
+    },
+    {
+      "id": "7b5a95f2-75fc-5670-a019-63456221032b",
+      "codigo_barras": "7591001403027",
+      "nombre": "Café Instantáneo",
+      "marca": "Nestlé",
+      "categoria": "Café",
+      "imagen_url": null,
+      "precio_usd": 4
+    },
+    {
+      "id": "ae187b94-7ad1-5987-af30-6492ebe0e5cb",
+      "codigo_barras": "7591001413102",
+      "nombre": "Chocolate de Leche",
+      "marca": "Savoy",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 1.6
+    },
+    {
+      "id": "6d695e25-bbb7-5661-a8a1-e831cca28a0b",
+      "codigo_barras": "7591001413119",
+      "nombre": "Chocolate Carre",
+      "marca": "Savoy",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 1.55
+    },
+    {
+      "id": "fdc108d2-4c6c-5e63-af31-579b73dd57a0",
+      "codigo_barras": "7591001413126",
+      "nombre": "Chocolate Criollo",
+      "marca": "El Rey",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 2.2
+    },
+    {
+      "id": "b9ea46e5-5216-54dd-a3b5-3125e8c76998",
+      "codigo_barras": "7591001423201",
+      "nombre": "Cacao en Polvo",
+      "marca": "Savoy",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "54c369e9-ae6f-555f-a823-842a55527328",
+      "codigo_barras": "7591001423218",
+      "nombre": "Toddy",
+      "marca": "Toddy",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 2.4
+    },
+    {
+      "id": "4e8c5fe7-a2aa-5533-a0bb-d20dfe01cc51",
+      "codigo_barras": "7591001504004",
+      "nombre": "Galletas María",
+      "marca": "Puig",
+      "categoria": "Galletas",
+      "imagen_url": null,
+      "precio_usd": 1.1
+    },
+    {
+      "id": "67b0ff2d-4ad8-5112-a246-fbfd87dad130",
+      "codigo_barras": "7591001504011",
+      "nombre": "Galletas Club Social",
+      "marca": "Nabisco",
+      "categoria": "Galletas",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "f10dbed6-0853-558d-add4-473afd4b874b",
+      "codigo_barras": "7591001504028",
+      "nombre": "Galletas Oreo",
+      "marca": "Nabisco",
+      "categoria": "Galletas",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "561079f7-57ab-5c56-aa6a-4ac25c19ecc5",
+      "codigo_barras": "7591001504035",
+      "nombre": "Galletas Belcris",
+      "marca": "Belcris",
+      "categoria": "Galletas",
+      "imagen_url": null,
+      "precio_usd": 1.25
+    },
+    {
+      "id": "4fde4d78-96d3-55f9-ad66-306cc149cc7f",
+      "codigo_barras": "7591001514104",
+      "nombre": "Papas Fritas",
+      "marca": "Lay's",
+      "categoria": "Snacks",
+      "imagen_url": null,
+      "precio_usd": 1.5
+    },
+    {
+      "id": "eda3b693-91d5-5d82-a30d-5dadecacff4e",
+      "codigo_barras": "7591001514111",
+      "nombre": "Nachos",
+      "marca": "Ruffles",
+      "categoria": "Snacks",
+      "imagen_url": null,
+      "precio_usd": 1.55
+    },
+    {
+      "id": "ae6cf64b-4c9b-5ac4-abe9-dac43cfdd947",
+      "codigo_barras": "7591001514128",
+      "nombre": "Chitos",
+      "marca": "Frito-Lay",
+      "categoria": "Snacks",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "c5f80ba1-f390-5a63-af13-ab13cc9cbf58",
+      "codigo_barras": "7591001514135",
+      "nombre": "Doritos",
+      "marca": "Frito-Lay",
+      "categoria": "Snacks",
+      "imagen_url": null,
+      "precio_usd": 1.6
+    },
+    {
+      "id": "3ce3d19c-f1a7-53b2-afbd-197ffcaff603",
+      "codigo_barras": "7591001524201",
+      "nombre": "Maní Salado",
+      "marca": "Planters",
+      "categoria": "Snacks",
+      "imagen_url": null,
+      "precio_usd": 1.7
+    },
+    {
+      "id": "bf7f5bb9-06c7-5ba7-a04b-f2506f70b132",
+      "codigo_barras": "7591001605005",
+      "nombre": "Mayonesa",
+      "marca": "Mavesa",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 2.1
+    },
+    {
+      "id": "d3c60519-9858-5b56-a338-f38496ac2436",
+      "codigo_barras": "7591001605012",
+      "nombre": "Ketchup",
+      "marca": "Heinz",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.9
+    },
+    {
+      "id": "8bc0385b-021f-5d2d-a7ab-24b549c201a0",
+      "codigo_barras": "7591001605029",
+      "nombre": "Mostaza",
+      "marca": "French's",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.7
+    },
+    {
+      "id": "bf4f44e1-86f0-5fdc-a403-ebb03613a230",
+      "codigo_barras": "7591001605036",
+      "nombre": "Salsa de Tomate",
+      "marca": "Pampero",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "b2ea9a39-92ac-59ba-a177-db3788dd7fae",
+      "codigo_barras": "7591001605043",
+      "nombre": "Salsa Inglés",
+      "marca": "Maggi",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "c3fa3eaa-8d2f-5706-ab9e-c4c20f2f0c64",
+      "codigo_barras": "7591001615104",
+      "nombre": "Caldo de Gallina",
+      "marca": "Maggi",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 0.9
+    },
+    {
+      "id": "c781f765-eac4-5b81-a239-a130531c171a",
+      "codigo_barras": "7591001615111",
+      "nombre": "Caldo de Res",
+      "marca": "Maggi",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 0.9
+    },
+    {
+      "id": "5ddd4a0e-fc6a-59cf-a778-ab5d14741620",
+      "codigo_barras": "7591001615128",
+      "nombre": "Ají Dulce",
+      "marca": "La Costeña",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "478cf77c-952d-5d32-a740-30305e60618b",
+      "codigo_barras": "7591001625201",
+      "nombre": "Vinagre Blanco",
+      "marca": "Kraft",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 0.85
+    },
+    {
+      "id": "2f521d89-7ea3-562f-a3dd-04a18f44c090",
+      "codigo_barras": "7591001706006",
+      "nombre": "Atún en Aceite",
+      "marca": "Margarita",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.9
+    },
+    {
+      "id": "a653b4b5-9012-588d-a23d-2faa6ec2c061",
+      "codigo_barras": "7591001706013",
+      "nombre": "Atún en Agua",
+      "marca": "Margarita",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.85
+    },
+    {
+      "id": "136068b1-9e40-58ce-a4e0-393cc82d3894",
+      "codigo_barras": "7591001706020",
+      "nombre": "Sardinas",
+      "marca": "Margarita",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.5
+    },
+    {
+      "id": "da69fc25-e738-5723-a35e-d21cded115d0",
+      "codigo_barras": "7591001716105",
+      "nombre": "Maíz Dulce",
+      "marca": "Del Monte",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "dec5b5f7-5bf5-5ee3-af7c-afc03f7d9907",
+      "codigo_barras": "7591001716112",
+      "nombre": "Guisantes",
+      "marca": "Del Monte",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.25
+    },
+    {
+      "id": "459eddb0-8907-5cc0-a71f-78cf6084935a",
+      "codigo_barras": "7591001716129",
+      "nombre": "Frijoles Negros",
+      "marca": "Pampero",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "cbdf2066-c95c-5b51-a146-e6f464e25a09",
+      "codigo_barras": "7591001716136",
+      "nombre": "Caraotas Negras",
+      "marca": "Primor",
+      "categoria": "Granos",
+      "imagen_url": null,
+      "precio_usd": 1.35
+    },
+    {
+      "id": "8a3050ac-5015-5040-a9bd-62a6e74d788d",
+      "codigo_barras": "7591001716143",
+      "nombre": "Lentejas",
+      "marca": "Primor",
+      "categoria": "Granos",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "bbd94031-8fbe-59c4-ab52-0826f34af854",
+      "codigo_barras": "7591001716150",
+      "nombre": "Garbanzos",
+      "marca": "Primor",
+      "categoria": "Granos",
+      "imagen_url": null,
+      "precio_usd": 1.35
+    },
+    {
+      "id": "c37dc0fe-0b95-5cbb-a4b6-01ced0f6793e",
+      "codigo_barras": "7591001807007",
+      "nombre": "Pan de Molde",
+      "marca": "Bimbo",
+      "categoria": "Panadería",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "9db3a38f-2536-5c95-a605-e1b1eaec4cfd",
+      "codigo_barras": "7591001807014",
+      "nombre": "Pan Integral",
+      "marca": "Bimbo",
+      "categoria": "Panadería",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "b352c66d-5df6-55ed-a22f-73c9b3583cef",
+      "codigo_barras": "7591001807021",
+      "nombre": "Arepa de Maíz",
+      "marca": "Plumrose",
+      "categoria": "Panadería",
+      "imagen_url": null,
+      "precio_usd": 1.5
+    },
+    {
+      "id": "af5c673e-c5a8-5b90-a6ed-381f7e8c633c",
+      "codigo_barras": "7591001817106",
+      "nombre": "Tostadas",
+      "marca": "Bimbo",
+      "categoria": "Panadería",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "cb0da44a-e973-5e15-a11e-9e319d034b8e",
+      "codigo_barras": "7591001908008",
+      "nombre": "Jamón Cocido",
+      "marca": "Plumrose",
+      "categoria": "Embutidos",
+      "imagen_url": null,
+      "precio_usd": 4.5
+    },
+    {
+      "id": "cd1fcd1d-9999-54af-ab73-25d073e3756f",
+      "codigo_barras": "7591001908015",
+      "nombre": "Jamón de Pavo",
+      "marca": "Plumrose",
+      "categoria": "Embutidos",
+      "imagen_url": null,
+      "precio_usd": 4.2
+    },
+    {
+      "id": "3f6405c8-b9cf-5d33-a661-6b18e742031b",
+      "codigo_barras": "7591001908022",
+      "nombre": "Salchicha",
+      "marca": "Plumrose",
+      "categoria": "Embutidos",
+      "imagen_url": null,
+      "precio_usd": 2.8
+    },
+    {
+      "id": "da29e46f-d67c-5adb-aaf7-c00b2e79d605",
+      "codigo_barras": "7591001908039",
+      "nombre": "Mortadela",
+      "marca": "Plumrose",
+      "categoria": "Embutidos",
+      "imagen_url": null,
+      "precio_usd": 2.5
+    },
+    {
+      "id": "0b1a0a5d-2c8c-525e-a109-dab037c27f2f",
+      "codigo_barras": "7591001918106",
+      "nombre": "Chorizo",
+      "marca": "La Montserratina",
+      "categoria": "Embutidos",
+      "imagen_url": null,
+      "precio_usd": 3.2
+    },
+    {
+      "id": "4879b047-160e-56fa-a16c-b5a189756d7c",
+      "codigo_barras": "7591001918114",
+      "nombre": "Tocino",
+      "marca": "Oscar Mayer",
+      "categoria": "Embutidos",
+      "imagen_url": null,
+      "precio_usd": 3.8
+    },
+    {
+      "id": "24466684-fb87-5ec0-abe4-c7f12aecc8c7",
+      "codigo_barras": "7591002009009",
+      "nombre": "Detergente en Polvo",
+      "marca": "Ace",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 3.5
+    },
+    {
+      "id": "1b31771c-f41e-5bc1-aea9-3876720bc864",
+      "codigo_barras": "7591002009016",
+      "nombre": "Detergente Líquido",
+      "marca": "Ariel",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 4
+    },
+    {
+      "id": "7c2d9a1e-a4e4-54f6-af6a-6fdda14cf72d",
+      "codigo_barras": "7591002009023",
+      "nombre": "Jabón de Lavar",
+      "marca": "Las Llaves",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "a11695b0-f046-59dd-a97e-39e8e4be465c",
+      "codigo_barras": "7591002019106",
+      "nombre": "Cloro",
+      "marca": "Clorox",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "74677447-2ed8-5cf7-a741-cd52c6bc8f99",
+      "codigo_barras": "7591002019113",
+      "nombre": "Desinfectante",
+      "marca": "Pinol",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 2.2
+    },
+    {
+      "id": "4d608a46-dd6c-51bf-a437-c4c4549059b2",
+      "codigo_barras": "7591002019120",
+      "nombre": "Lavaplatos",
+      "marca": "Axion",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 1.9
+    },
+    {
+      "id": "fb0feae4-39fa-5876-a7ac-e16aec4aafce",
+      "codigo_barras": "7591002029206",
+      "nombre": "Suavizante",
+      "marca": "Downy",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 3.2
+    },
+    {
+      "id": "166791bf-8f8c-544a-a3b0-fad1682361e4",
+      "codigo_barras": "7591002029213",
+      "nombre": "Papel Higiénico",
+      "marca": "Scott",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 2.5
+    },
+    {
+      "id": "6ef824a1-fe4b-5ee8-a05d-cd1e80cdb564",
+      "codigo_barras": "7591002029220",
+      "nombre": "Servilletas",
+      "marca": "Elite",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "bffc1725-f20c-540a-a877-8d2dc07d6697",
+      "codigo_barras": "7591002039305",
+      "nombre": "Esponja",
+      "marca": "Scotch-Brite",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 0.9
+    },
+    {
+      "id": "b7fff794-361e-5945-a636-05d97fa13a03",
+      "codigo_barras": "7591002100100",
+      "nombre": "Jabón de Baño",
+      "marca": "Dove",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 1.5
+    },
+    {
+      "id": "9a0bf7a1-3484-5376-aa28-4b77029509f6",
+      "codigo_barras": "7591002100117",
+      "nombre": "Jabón de Baño",
+      "marca": "Protex",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "71f3bac1-c012-53a6-a087-447d7152eb1f",
+      "codigo_barras": "7591002100124",
+      "nombre": "Shampoo",
+      "marca": "Head & Shoulders",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 3.8
+    },
+    {
+      "id": "782eac1f-5556-573d-add5-0958c85f3adb",
+      "codigo_barras": "7591002100131",
+      "nombre": "Shampoo",
+      "marca": "Pantene",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 3.5
+    },
+    {
+      "id": "7cf01778-e66a-54bf-aa20-e45371eceffd",
+      "codigo_barras": "7591002110209",
+      "nombre": "Pasta Dental",
+      "marca": "Colgate",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 2.2
+    },
+    {
+      "id": "53bf812e-f3d0-5896-abad-7737d10988f1",
+      "codigo_barras": "7591002110216",
+      "nombre": "Cepillo Dental",
+      "marca": "Colgate",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "0fc5c339-f055-5729-a260-fccdbcfe09f6",
+      "codigo_barras": "7591002110223",
+      "nombre": "Desodorante",
+      "marca": "Rexona",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 2.8
+    },
+    {
+      "id": "0769e60a-b901-5afc-ace6-cc79bbe17d1f",
+      "codigo_barras": "7591002120308",
+      "nombre": "Papel Higiénico Humedo",
+      "marca": "Huggies",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "fec4b018-c6fe-5536-ad1c-715e87e3ed17",
+      "codigo_barras": "7591002120315",
+      "nombre": "Pañales",
+      "marca": "Huggies",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 8.5
+    },
+    {
+      "id": "13407862-201f-577a-a05f-b2a37ac2f54b",
+      "codigo_barras": "7591002120322",
+      "nombre": "Toallas Sanitarias",
+      "marca": "Always",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 3.2
+    },
+    {
+      "id": "8af971dc-2c6a-5f07-a2b9-dd7f33513f3c",
+      "codigo_barras": "7591002201101",
+      "nombre": "Cereal Corn Flakes",
+      "marca": "Kellogg's",
+      "categoria": "Cereales",
+      "imagen_url": null,
+      "precio_usd": 3.5
+    },
+    {
+      "id": "da8b7d85-41ba-5f1a-ae05-c4f33d16032f",
+      "codigo_barras": "7591002201118",
+      "nombre": "Cereal Zucaritas",
+      "marca": "Kellogg's",
+      "categoria": "Cereales",
+      "imagen_url": null,
+      "precio_usd": 3.6
+    },
+    {
+      "id": "45610dee-3e77-5472-a764-24a05c24f417",
+      "codigo_barras": "7591002201125",
+      "nombre": "Cereal Choco Krispis",
+      "marca": "Kellogg's",
+      "categoria": "Cereales",
+      "imagen_url": null,
+      "precio_usd": 3.7
+    },
+    {
+      "id": "c0e7f4fb-d624-5b17-a35a-403d38966faa",
+      "codigo_barras": "7591002211200",
+      "nombre": "Avena Instantánea",
+      "marca": "Quaker",
+      "categoria": "Cereales",
+      "imagen_url": null,
+      "precio_usd": 2.3
+    },
+    {
+      "id": "a1bcac83-9b3e-5b52-acee-e1e188f40969",
+      "codigo_barras": "7591002211217",
+      "nombre": "Granola",
+      "marca": "Nature Valley",
+      "categoria": "Cereales",
+      "imagen_url": null,
+      "precio_usd": 3
+    },
+    {
+      "id": "62cc2819-c728-5c3f-ab16-4c3c99011663",
+      "codigo_barras": "7591002302102",
+      "nombre": "Helado Vainilla",
+      "marca": "EFE",
+      "categoria": "Helados",
+      "imagen_url": null,
+      "precio_usd": 3.5
+    },
+    {
+      "id": "b630385c-9730-5b1f-a2f2-5254d7deab0c",
+      "codigo_barras": "7591002302119",
+      "nombre": "Helado Chocolate",
+      "marca": "EFE",
+      "categoria": "Helados",
+      "imagen_url": null,
+      "precio_usd": 3.5
+    },
+    {
+      "id": "89c86663-2fda-5ca1-a2db-941c63d15d44",
+      "codigo_barras": "7591002302126",
+      "nombre": "Helado Torta",
+      "marca": "Tío Rico",
+      "categoria": "Helados",
+      "imagen_url": null,
+      "precio_usd": 4
+    },
+    {
+      "id": "3854c3c2-1122-5380-a828-c0314241f7d7",
+      "codigo_barras": "7591002312209",
+      "nombre": "Manteca",
+      "marca": "Inca",
+      "categoria": "Aceites",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "c582bcf2-7894-570f-ab42-95f02996f088",
+      "codigo_barras": "7591002312216",
+      "nombre": "Harina de Trigo",
+      "marca": "Robin Hood",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "a6fd33c5-31bc-5be4-a830-7233b6bed70e",
+      "codigo_barras": "7591002312223",
+      "nombre": "Levadura",
+      "marca": "Fleischmann",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 0.8
+    },
+    {
+      "id": "3f52ce0d-58f3-545e-aee0-c5ce11d38eae",
+      "codigo_barras": "7591002322308",
+      "nombre": "Huevos Blancos Docena",
+      "marca": "Avícola",
+      "categoria": "Huevos",
+      "imagen_url": null,
+      "precio_usd": 2.2
+    },
+    {
+      "id": "66f8849a-ca59-5b86-a661-578e63d1c6e1",
+      "codigo_barras": "7591002322315",
+      "nombre": "Huevos Marrones Docena",
+      "marca": "Avícola",
+      "categoria": "Huevos",
+      "imagen_url": null,
+      "precio_usd": 2.4
+    },
+    {
+      "id": "fb134d6a-7c48-5544-a800-cb242b9a0cd4",
+      "codigo_barras": "7591002403103",
+      "nombre": "Harina Pan Precocida 2kg",
+      "marca": "PAN",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 2.8
+    },
+    {
+      "id": "18f2f510-4146-5215-a6ea-5bce14cf71a6",
+      "codigo_barras": "7591002403110",
+      "nombre": "Cachapas Precocidas",
+      "marca": "PAN",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "37ff38d4-5353-566d-ac86-f16d3d4abc91",
+      "codigo_barras": "7591002413202",
+      "nombre": "Queso Guayanés",
+      "marca": "Lácteos Los Andes",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 4
+    },
+    {
+      "id": "9b1fb215-ef17-5f72-a39f-92c448be7b23",
+      "codigo_barras": "7591002413219",
+      "nombre": "Queso de Mano",
+      "marca": "Lácteos Los Andes",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 3.8
+    },
+    {
+      "id": "830727aa-cb63-5c1b-a2df-b6eb5683772e",
+      "codigo_barras": "7591002423301",
+      "nombre": "Chicha",
+      "marca": "Yuky",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "aa893e95-7e76-5422-ab60-2360eecc553f",
+      "codigo_barras": "7591002423318",
+      "nombre": "Avena Bebible",
+      "marca": "Yuky",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.25
+    },
+    {
+      "id": "171b9f2f-6697-53b2-a1d7-f0349bc63781",
+      "codigo_barras": "7591002433400",
+      "nombre": "Ron Añejo",
+      "marca": "Pampero",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 12
+    },
+    {
+      "id": "e7b95d6e-d824-53dc-a786-173662f4f0e7",
+      "codigo_barras": "7591002433417",
+      "nombre": "Ron Carta Blanca",
+      "marca": "Cacique",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 10.5
+    },
+    {
+      "id": "66a9a03f-7204-5b99-a00c-893a6b5494f4",
+      "codigo_barras": "7591002443509",
+      "nombre": "Galleta Criolla",
+      "marca": "Puig",
+      "categoria": "Galletas",
+      "imagen_url": null,
+      "precio_usd": 1.15
+    },
+    {
+      "id": "664fa250-5652-57f3-a9d6-27609956f872",
+      "codigo_barras": "7591002443516",
+      "nombre": "Torta en Polvo",
+      "marca": "Pillsbury",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 2.5
+    },
+    {
+      "id": "b1964806-5b60-53e5-a022-744736cc058a",
+      "codigo_barras": "7591002453608",
+      "nombre": "Salsa Tartara",
+      "marca": "Mavesa",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "5f92a2f9-0474-5535-a59e-551f27eb6b0c",
+      "codigo_barras": "7591002453615",
+      "nombre": "Aderezo Cesar",
+      "marca": "Kraft",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 2.1
+    },
+    {
+      "id": "80e696f2-3ddb-5bf0-a693-7e7379d87a6f",
+      "codigo_barras": "7591002463707",
+      "nombre": "Leche Condensada",
+      "marca": "Nestlé",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "fe5ce7be-4370-5ea2-a438-cc9a768d524b",
+      "codigo_barras": "7591002463714",
+      "nombre": "Crema de Leche",
+      "marca": "Nestlé",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.9
+    },
+    {
+      "id": "9a633921-66e3-53cc-a486-328e3b80b030",
+      "codigo_barras": "7591002463721",
+      "nombre": "Leche Evaporada",
+      "marca": "Nestlé",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.7
+    },
+    {
+      "id": "652d6f78-6a8d-5573-a747-9cf79f27c9ec",
+      "codigo_barras": "7591002473806",
+      "nombre": "Sopa Instantánea",
+      "marca": "Maggi",
+      "categoria": "Comestibles",
+      "imagen_url": null,
+      "precio_usd": 0.85
+    },
+    {
+      "id": "0d869553-f3aa-51c0-a588-f58dced88ae9",
+      "codigo_barras": "7591002473813",
+      "nombre": "Puré de Papas",
+      "marca": "Maggi",
+      "categoria": "Comestibles",
+      "imagen_url": null,
+      "precio_usd": 1.5
+    },
+    {
+      "id": "0c8997ac-6154-5691-ae0d-bdbb48be3d0b",
+      "codigo_barras": "7591002483905",
+      "nombre": "Te Negro",
+      "marca": "Lipton",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.6
+    },
+    {
+      "id": "7ac283d6-d443-5aea-af87-a5275b5b3941",
+      "codigo_barras": "7591002483912",
+      "nombre": "Te Verde",
+      "marca": "Lipton",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.7
+    },
+    {
+      "id": "59404558-9155-5954-a7df-8e41f28726ad",
+      "codigo_barras": "7591002494004",
+      "nombre": "Mermelada de Fresa",
+      "marca": "Smucker's",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 2.3
+    },
+    {
+      "id": "f01254d1-f897-5caf-a7ee-851d73dc8b84",
+      "codigo_barras": "7591002494011",
+      "nombre": "Mermelada de Guayaba",
+      "marca": "La Venezolana",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "28329cc9-92b6-5cbe-a2dc-b096743fe708",
+      "codigo_barras": "7591002504103",
+      "nombre": "Miel de Abejas",
+      "marca": "La Venezolana",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 3
+    },
+    {
+      "id": "8c8a2a60-3b9c-5b08-add5-1a3ae5f962bc",
+      "codigo_barras": "7591002504110",
+      "nombre": "Dulce de Leche",
+      "marca": "Nestlé",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 2.4
+    },
+    {
+      "id": "aef4aa94-01de-5a03-aadd-b1f87328077e",
+      "codigo_barras": "7591002514202",
+      "nombre": "Galletas Saltinas",
+      "marca": "Nabisco",
+      "categoria": "Galletas",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "150e61af-e397-5880-a83c-c8ccd1bb1432",
+      "codigo_barras": "7591002514219",
+      "nombre": "Galletas Ritz",
+      "marca": "Nabisco",
+      "categoria": "Galletas",
+      "imagen_url": null,
+      "precio_usd": 1.7
+    },
+    {
+      "id": "00306c2a-aa63-5436-a93b-b2f74197c81a",
+      "codigo_barras": "7591002524301",
+      "nombre": "Cereal Avena Quaker",
+      "marca": "Quaker",
+      "categoria": "Cereales",
+      "imagen_url": null,
+      "precio_usd": 2.5
+    },
+    {
+      "id": "4e93cc9a-e358-5a1a-a2f5-254ed1754210",
+      "codigo_barras": "7591002524318",
+      "nombre": "Barra de Cereal",
+      "marca": "Nature Valley",
+      "categoria": "Snacks",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "7642ca03-c238-5fef-afb2-3a8ed2f6a805",
+      "codigo_barras": "7591002534400",
+      "nombre": "Jugo de Tomate",
+      "marca": "Pampero",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "1d8d0b22-cdc8-5de3-a7fa-7e1022f8816a",
+      "codigo_barras": "7591002534417",
+      "nombre": "Salsa BBQ",
+      "marca": "Heinz",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "e4039846-6a88-5d26-ab07-c28014528f70",
+      "codigo_barras": "7591002544509",
+      "nombre": "Aceitunas",
+      "marca": "La Española",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 2.2
+    },
+    {
+      "id": "ed9c69db-46e8-5191-aa51-50c1217c42ce",
+      "codigo_barras": "7591002544516",
+      "nombre": "Pepinillos",
+      "marca": "Vlasic",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "4a6000cc-3fd8-5e8d-a31a-3c52857b226a",
+      "codigo_barras": "7591002554608",
+      "nombre": "Harina de Avena",
+      "marca": "Quaker",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "16be2fb9-efcc-5402-a14b-03d3134734bc",
+      "codigo_barras": "7591002554615",
+      "nombre": "Maicena",
+      "marca": "Maizena",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "0318135a-75dd-5491-a685-5ba223a7e20a",
+      "codigo_barras": "7591002564707",
+      "nombre": "Polvo de Hornear",
+      "marca": "Royal",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 1.1
+    },
+    {
+      "id": "e5d1649c-2d2f-53bf-af71-088dbe4d1a3d",
+      "codigo_barras": "7591002564714",
+      "nombre": "Bicarbonato",
+      "marca": "Arm & Hammer",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 0.9
+    },
+    {
+      "id": "2ed1e7b7-dfbc-5fb5-a8e5-9cde976a67af",
+      "codigo_barras": "7591002574806",
+      "nombre": "Canela Molida",
+      "marca": "McCormick",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.5
+    },
+    {
+      "id": "8bd32393-09a5-5eea-a0f1-d656670581b2",
+      "codigo_barras": "7591002574813",
+      "nombre": "Pimienta Negra",
+      "marca": "McCormick",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.6
+    },
+    {
+      "id": "3a3d5720-4cde-57b6-a0f0-b5dcf00b7488",
+      "codigo_barras": "7591002574820",
+      "nombre": "Comino",
+      "marca": "McCormick",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "2bd37dcb-87be-59bd-adc0-b98af51f8626",
+      "codigo_barras": "7591002584905",
+      "nombre": "Mayonesa Light",
+      "marca": "Mavesa",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 2.2
+    },
+    {
+      "id": "43644101-8577-5b4b-a8e5-8ac141643c9f",
+      "codigo_barras": "7591002584912",
+      "nombre": "Salsa Rosada",
+      "marca": "Mavesa",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "3b3cc9cc-6f41-50c6-a603-07e87708c625",
+      "codigo_barras": "7591002595004",
+      "nombre": "Leche de Soya",
+      "marca": "Silk",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 2.5
+    },
+    {
+      "id": "2fc6f678-14a9-599d-a8d7-e40cea1e163a",
+      "codigo_barras": "7591002595011",
+      "nombre": "Leche de Almendra",
+      "marca": "Silk",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 2.8
+    },
+    {
+      "id": "d81c98f4-da88-55b4-ab51-130c6faf10c1",
+      "codigo_barras": "7591002605103",
+      "nombre": "Atún Flake",
+      "marca": "Van Camp's",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.95
+    },
+    {
+      "id": "3dbb5624-f476-5315-a9b8-720f41d23c9f",
+      "codigo_barras": "7591002605110",
+      "nombre": "Salmón en Lata",
+      "marca": "Van Camp's",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 3.5
+    },
+    {
+      "id": "1593fd6a-0403-520a-ad98-5bf71e926e8c",
+      "codigo_barras": "7591002615200",
+      "nombre": "Frijoles Rojos",
+      "marca": "Pampero",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "30c363f8-12ad-5b8c-aa28-0e7342669dfc",
+      "codigo_barras": "7591002615217",
+      "nombre": "Champiñones",
+      "marca": "Del Monte",
+      "categoria": "Conservas",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "c0542a36-f9eb-5a02-a281-3b61b4ea8740",
+      "codigo_barras": "7591002625307",
+      "nombre": "Café Molido Gourmet",
+      "marca": "Amaury",
+      "categoria": "Café",
+      "imagen_url": null,
+      "precio_usd": 4.2
+    },
+    {
+      "id": "6a96f46d-9e29-5304-adb4-9ac0aa5746cd",
+      "codigo_barras": "7591002625314",
+      "nombre": "Café Gourmet",
+      "marca": "Flor de Patria",
+      "categoria": "Café",
+      "imagen_url": null,
+      "precio_usd": 3.8
+    },
+    {
+      "id": "f466498d-74b1-5157-a4e5-0ac5ac148a31",
+      "codigo_barras": "7591002635406",
+      "nombre": "Gaseosa 7Up",
+      "marca": "7Up",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.1
+    },
+    {
+      "id": "67aadaf1-287b-5855-a57e-ad9fb29dd1ec",
+      "codigo_barras": "7591002635413",
+      "nombre": "Gaseosa Sprite",
+      "marca": "Sprite",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 1.15
+    },
+    {
+      "id": "808287e8-faeb-5b4e-a389-ad5e9e386271",
+      "codigo_barras": "7591002645505",
+      "nombre": "Energizante Red Bull",
+      "marca": "Red Bull",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 2.5
+    },
+    {
+      "id": "b96dcff8-37b5-58a7-a9ec-23636076255e",
+      "codigo_barras": "7591002645512",
+      "nombre": "Energizante Monster",
+      "marca": "Monster",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 2.4
+    },
+    {
+      "id": "5005dfd9-151d-5fbe-a678-c38e0bbfbf3a",
+      "codigo_barras": "7591002655604",
+      "nombre": "Whisky",
+      "marca": "Old Parr",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 28
+    },
+    {
+      "id": "c399bb16-5419-51bf-af3d-6f3348fb9bc9",
+      "codigo_barras": "7591002655611",
+      "nombre": "Vodka",
+      "marca": "Smirnoff",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 14
+    },
+    {
+      "id": "7b11e942-d564-5d3d-aa57-9eb0bb25054e",
+      "codigo_barras": "7591002665703",
+      "nombre": "Vino Tinto",
+      "marca": "Bodegas Pomar",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 8.5
+    },
+    {
+      "id": "cd87e880-a169-5866-aec6-29cb39b3c656",
+      "codigo_barras": "7591002665710",
+      "nombre": "Vino Blanco",
+      "marca": "Bodegas Pomar",
+      "categoria": "Bebidas",
+      "imagen_url": null,
+      "precio_usd": 8
+    },
+    {
+      "id": "ab93ea34-1f2b-572b-a385-23e6302e22d0",
+      "codigo_barras": "7591002675802",
+      "nombre": "Pan Dulce",
+      "marca": "Bimbo",
+      "categoria": "Panadería",
+      "imagen_url": null,
+      "precio_usd": 1.6
+    },
+    {
+      "id": "b5cc7ebc-bfb7-5ad0-a946-a7c9292a6254",
+      "codigo_barras": "7591002675819",
+      "nombre": "Croissant",
+      "marca": "Bimbo",
+      "categoria": "Panadería",
+      "imagen_url": null,
+      "precio_usd": 1.9
+    },
+    {
+      "id": "737c571a-50b9-55d7-a827-af4390a2d26d",
+      "codigo_barras": "7591002685901",
+      "nombre": "Queso Parmesano",
+      "marca": "Kraft",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 4.5
+    },
+    {
+      "id": "6089bdbd-cc53-57dd-aa59-7a24672977db",
+      "codigo_barras": "7591002685918",
+      "nombre": "Queso Mozzarella",
+      "marca": "Kraft",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 3.9
+    },
+    {
+      "id": "65f45c91-6199-5efe-a3bc-50d9e1182c1f",
+      "codigo_barras": "7591002696000",
+      "nombre": "Yogurt Griego",
+      "marca": "Alpina",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.9
+    },
+    {
+      "id": "5d8634d8-2b12-54c9-a3fc-aa7ab6a555d0",
+      "codigo_barras": "7591002696017",
+      "nombre": "Kumis",
+      "marca": "Alpina",
+      "categoria": "Lácteos",
+      "imagen_url": null,
+      "precio_usd": 1.5
+    },
+    {
+      "id": "520ca1d6-1d48-5664-a137-2fb192124f31",
+      "codigo_barras": "7591002706109",
+      "nombre": "Detergente en Barra",
+      "marca": "Las Llaves",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 1
+    },
+    {
+      "id": "29eecc0f-d4f3-505f-a326-fa8ec4d93034",
+      "codigo_barras": "7591002706116",
+      "nombre": "Limpiavidrios",
+      "marca": "Windex",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 2.3
+    },
+    {
+      "id": "ccc93bf9-4d84-5c2b-ab92-0905677f1de7",
+      "codigo_barras": "7591002716206",
+      "nombre": "Insecticida",
+      "marca": "Raid",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 3
+    },
+    {
+      "id": "44b67736-24bc-5fb9-aff0-be11d3c6f6dd",
+      "codigo_barras": "7591002716213",
+      "nombre": "Ambientador",
+      "marca": "Glade",
+      "categoria": "Limpieza",
+      "imagen_url": null,
+      "precio_usd": 2.4
+    },
+    {
+      "id": "f6895878-3bc2-5f10-a5d6-f4b047e8b480",
+      "codigo_barras": "7591002726300",
+      "nombre": "Jabón Líquido Manos",
+      "marca": "Protex",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "b278e16c-58fb-5029-afad-124354296164",
+      "codigo_barras": "7591002726317",
+      "nombre": "Alcohol Antiséptico",
+      "marca": "Bayer",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "cd9dcc44-34e8-5306-aa9e-e48eabd7d4f1",
+      "codigo_barras": "7591002736409",
+      "nombre": "Algodón",
+      "marca": "Johnson's",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "374bedc3-7403-5c0a-a715-c3c76b1d5569",
+      "codigo_barras": "7591002736416",
+      "nombre": "Hisopos",
+      "marca": "Johnson's",
+      "categoria": "Higiene",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "5e5d03c1-abd5-5b48-a827-7167a9609992",
+      "codigo_barras": "7591002746508",
+      "nombre": "Harina de Trigo Panadera",
+      "marca": "CASA",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 1.35
+    },
+    {
+      "id": "c859d0aa-cb55-5253-afe1-a62694568c1e",
+      "codigo_barras": "7591002746515",
+      "nombre": "Sémola",
+      "marca": "Primor",
+      "categoria": "Harinas",
+      "imagen_url": null,
+      "precio_usd": 1.25
+    },
+    {
+      "id": "1e040f42-0270-5c64-a10f-d60b6841891d",
+      "codigo_barras": "7591002756607",
+      "nombre": "Ajonjolí",
+      "marca": "La Venezolana",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.6
+    },
+    {
+      "id": "ab43b711-8146-5d9a-ab0c-05c7451343f4",
+      "codigo_barras": "7591002756614",
+      "nombre": "Pasas",
+      "marca": "Sun-Maid",
+      "categoria": "Dulces",
+      "imagen_url": null,
+      "precio_usd": 2.1
+    },
+    {
+      "id": "770264a2-4986-59f3-a516-6102fc054718",
+      "codigo_barras": "7591002766706",
+      "nombre": "Nuez Moscada",
+      "marca": "McCormick",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.7
+    },
+    {
+      "id": "9a6e677b-82f9-524c-a780-14194b1e1f73",
+      "codigo_barras": "7591002766713",
+      "nombre": "Orégano",
+      "marca": "McCormick",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "c9f4925a-25b1-5e11-a9d3-ce91f7d479ad",
+      "codigo_barras": "7591002776805",
+      "nombre": "Salsa de Soya",
+      "marca": "Kikkoman",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 2.2
+    },
+    {
+      "id": "f87ab9ec-1c8a-5e3c-a4b4-651fcb10528a",
+      "codigo_barras": "7591002776812",
+      "nombre": "Salsa Teriyaki",
+      "marca": "Kikkoman",
+      "categoria": "Condimentos",
+      "imagen_url": null,
+      "precio_usd": 2.4
+    },
+    {
+      "id": "5fbec09b-0920-5bc0-a1d0-6a67595fc30b",
+      "codigo_barras": "7591002786904",
+      "nombre": "Tortillas de Maíz",
+      "marca": "Mission",
+      "categoria": "Panadería",
+      "imagen_url": null,
+      "precio_usd": 2
+    },
+    {
+      "id": "3de1fb21-d635-56d5-a08a-69816cbadc3e",
+      "codigo_barras": "7591002786911",
+      "nombre": "Tortillas de Trigo",
+      "marca": "Mission",
+      "categoria": "Panadería",
+      "imagen_url": null,
+      "precio_usd": 2.1
+    },
+    {
+      "id": "572a77fd-16a3-51f1-ad0d-a57aecab7751",
+      "codigo_barras": "7591002797003",
+      "nombre": "Pollo Entero Congelado",
+      "marca": "Protinal",
+      "categoria": "Carnes",
+      "imagen_url": null,
+      "precio_usd": 5.5
+    },
+    {
+      "id": "3871c221-2030-5e65-a8e1-fcafcf3b773d",
+      "codigo_barras": "7591002797010",
+      "nombre": "Pechuga de Pollo",
+      "marca": "Protinal",
+      "categoria": "Carnes",
+      "imagen_url": null,
+      "precio_usd": 6.5
+    },
+    {
+      "id": "3eb61933-9313-5d39-a644-11273b4934a6",
+      "codigo_barras": "7591002807102",
+      "nombre": "Carne Molida",
+      "marca": "Frigorífico",
+      "categoria": "Carnes",
+      "imagen_url": null,
+      "precio_usd": 5.8
+    },
+    {
+      "id": "0b64a154-cfc5-5f63-a83d-46f32999402b",
+      "codigo_barras": "7591002807119",
+      "nombre": "Bistec de Res",
+      "marca": "Frigorífico",
+      "categoria": "Carnes",
+      "imagen_url": null,
+      "precio_usd": 7.5
+    },
+    {
+      "id": "a9313b88-c0b1-5513-a6ba-cfed7a48d911",
+      "codigo_barras": "7591002817209",
+      "nombre": "Pescado Filete",
+      "marca": "Pesquera",
+      "categoria": "Carnes",
+      "imagen_url": null,
+      "precio_usd": 6
+    },
+    {
+      "id": "8927800f-a0e4-50be-acb9-2e60140377dd",
+      "codigo_barras": "7591002817216",
+      "nombre": "Camarones",
+      "marca": "Pesquera",
+      "categoria": "Carnes",
+      "imagen_url": null,
+      "precio_usd": 8.5
+    },
+    {
+      "id": "d91b128a-f14f-56b5-ab6f-ebea9b435af4",
+      "codigo_barras": "7591002827308",
+      "nombre": "Papa Blanca",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "9e28d8bf-c6b3-5067-a40e-f8626c40e3dd",
+      "codigo_barras": "7591002827315",
+      "nombre": "Cebolla",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 1
+    },
+    {
+      "id": "aaa4bbb1-0f46-58f0-a781-5b85252bb748",
+      "codigo_barras": "7591002827322",
+      "nombre": "Tomate",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 1.3
+    },
+    {
+      "id": "538b17df-c309-56ba-a3c3-73ceae767780",
+      "codigo_barras": "7591002837407",
+      "nombre": "Plátano",
+      "marca": "Frescos VE",
+      "categoria": "Frutas",
+      "imagen_url": null,
+      "precio_usd": 0.9
+    },
+    {
+      "id": "a96f2a5e-fa9e-542f-aeb6-fdeae72ebd24",
+      "codigo_barras": "7591002837414",
+      "nombre": "Cambur",
+      "marca": "Frescos VE",
+      "categoria": "Frutas",
+      "imagen_url": null,
+      "precio_usd": 0.85
+    },
+    {
+      "id": "28405d47-d4fb-515a-adec-b7db7283efd3",
+      "codigo_barras": "7591002837421",
+      "nombre": "Naranja",
+      "marca": "Frescos VE",
+      "categoria": "Frutas",
+      "imagen_url": null,
+      "precio_usd": 1.1
+    },
+    {
+      "id": "797a2bdc-bc26-5795-a81f-2e7e91dc0d23",
+      "codigo_barras": "7591002847506",
+      "nombre": "Aguacate",
+      "marca": "Frescos VE",
+      "categoria": "Frutas",
+      "imagen_url": null,
+      "precio_usd": 1.8
+    },
+    {
+      "id": "6612d9e9-9dcf-5368-abce-1b94e21cf240",
+      "codigo_barras": "7591002847513",
+      "nombre": "Lechosa",
+      "marca": "Frescos VE",
+      "categoria": "Frutas",
+      "imagen_url": null,
+      "precio_usd": 1.4
+    },
+    {
+      "id": "dd1dd0a8-7992-56ac-ad16-7f56656aada9",
+      "codigo_barras": "7591002857603",
+      "nombre": "Yuca",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 1
+    },
+    {
+      "id": "c22f93e7-7a01-5d17-a393-a7784f34e00e",
+      "codigo_barras": "7591002857610",
+      "nombre": "Auyama",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 1.1
+    },
+    {
+      "id": "b65801e4-45ac-5f17-a416-855a62a91c47",
+      "codigo_barras": "7591002867702",
+      "nombre": "Ajo",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 0.7
+    },
+    {
+      "id": "6ed7a025-faf2-55e7-a659-33585e5bfb62",
+      "codigo_barras": "7591002867719",
+      "nombre": "Cilantro",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 0.5
+    },
+    {
+      "id": "bdbc0302-e98e-52ea-a9a2-d667e8f5d655",
+      "codigo_barras": "7591002877801",
+      "nombre": "Pimentón",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 1.2
+    },
+    {
+      "id": "ff7e168f-9ee6-5620-ab79-ea3d4b54da9e",
+      "codigo_barras": "7591002877818",
+      "nombre": "Ají Dulce Fresco",
+      "marca": "Frescos VE",
+      "categoria": "Verduras",
+      "imagen_url": null,
+      "precio_usd": 0.8
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import '../widgets/money_text.dart';
 import '../widgets/search_field.dart';
 import '../widgets/soft_card.dart';
 import '../widgets/add_fab.dart';
+import '../widgets/calculator_sheet.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/icon_picker.dart';
 import '../widgets/image_crop_page.dart';
@@ -236,6 +237,7 @@ class _ListDetailPageState extends State<ListDetailPage> {
             actions: _selected.isNotEmpty
                 ? const []
                 : [
+              const CalculatorButton(),
               IconButton(
                 tooltip: _searchOpen ? 'Cerrar búsqueda' : 'Buscar',
                 icon: Icon(_searchOpen ? Icons.search_off : Icons.search),

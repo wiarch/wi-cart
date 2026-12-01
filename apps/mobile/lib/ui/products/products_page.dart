@@ -115,7 +115,13 @@ class ProductsPageState extends State<ProductsPage>
     final groups = <String?, List<Product>>{};
     for (final p in products.where(
       (p) =>
-          matchesQuery(q, [p.name, p.description, catMap[p.categoryId]?.name]),
+          matchesQuery(q, [
+            p.name,
+            p.brand,
+            p.barcode,
+            p.description,
+            catMap[p.categoryId]?.name,
+          ]),
     )) {
       final key = (p.categoryId != null && catMap.containsKey(p.categoryId))
           ? p.categoryId
@@ -165,16 +171,24 @@ class ProductsPageState extends State<ProductsPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  p.name,
+                  (p.brand != null && p.brand!.trim().isNotEmpty)
+                      ? '[${p.brand!.trim()}] ${p.name}'
+                      : p.name,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                   ),
                 ),
-                if (p.basePrice != null) ...[
+                if (p.basePrice != null ||
+                    (p.barcode != null && p.barcode!.isNotEmpty)) ...[
                   const SizedBox(height: 2),
                   Text(
-                    moneySubtitle(rates, p.basePrice!),
+                    [
+                      if (p.basePrice != null)
+                        moneySubtitle(rates, p.basePrice!),
+                      if (p.barcode != null && p.barcode!.isNotEmpty)
+                        p.barcode!,
+                    ].join(' · '),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

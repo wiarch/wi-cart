@@ -24,7 +24,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 10;
 
   /// Idempotent repair on every open: creates `stores` and the list columns
   /// added in v4/v5 if a previous upgrade did not apply them.
@@ -50,6 +50,20 @@ class AppDatabase extends _$AppDatabase {
       await m.addColumn(stores, stores.location);
     }
     await _ensureBudgetMovements();
+    await _ensurePurchaseHistoryBudgetCols();
+    await _ensureProductBrandBarcode();
+  }
+
+  Future<void> _ensureProductBrandBarcode() async {
+    final cols = await customSelect('PRAGMA table_info(products)').get();
+    final names = cols.map((r) => r.read<String>('name')).toSet();
+    final m = createMigrator();
+    if (!names.contains('brand')) {
+      await m.addColumn(products, products.brand);
+    }
+    if (!names.contains('barcode')) {
+      await m.addColumn(products, products.barcode);
+    }
   }
 
   Future<void> _ensureBudgetMovements() async {
@@ -57,6 +71,19 @@ class AppDatabase extends _$AppDatabase {
       "SELECT name FROM sqlite_master WHERE type='table' AND name='budget_movements'",
     ).get();
     if (tables.isEmpty) await createMigrator().createTable(budgetMovements);
+  }
+
+  Future<void> _ensurePurchaseHistoryBudgetCols() async {
+    final cols =
+        await customSelect('PRAGMA table_info(purchase_histories)').get();
+    final names = cols.map((r) => r.read<String>('name')).toSet();
+    final m = createMigrator();
+    if (!names.contains('budget_usd')) {
+      await m.addColumn(purchaseHistories, purchaseHistories.budgetUsd);
+    }
+    if (!names.contains('session_spent_usd')) {
+      await m.addColumn(purchaseHistories, purchaseHistories.sessionSpentUsd);
+    }
   }
 
   @override
@@ -88,6 +115,15 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 8) {
             await m.createTable(budgetMovements);
+          }
+          if (from < 9) {
+            await m.addColumn(purchaseHistories, purchaseHistories.budgetUsd);
+            await m.addColumn(
+                purchaseHistories, purchaseHistories.sessionSpentUsd);
+          }
+          if (from < 10) {
+            await m.addColumn(products, products.brand);
+            await m.addColumn(products, products.barcode);
           }
           if (from < 3) {
             // Rename legacy outbox → sync_queue (idempotent).
@@ -139,7 +175,7 @@ class AppDatabase extends _$AppDatabase {
 
 QueryExecutor _open() {
   // Keep filenames in sync with web/ assets (version bump busts CF cache).
-  const assetVer = String.fromEnvironment('WEB_ASSET_VER', defaultValue: 'd6d7ee1');
+  const assetVer = String.fromEnvironment('WEB_ASSET_VER', defaultValue: 'd6d7ee8');
   return driftDatabase(
     name: 'wicart',
     web: DriftWebOptions(

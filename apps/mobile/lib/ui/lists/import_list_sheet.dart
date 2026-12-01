@@ -4,6 +4,7 @@ import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../services/list_import_parser.dart';
 import '../theme/app_theme.dart';
+import '../widgets/searchable_select.dart';
 
 const _newStore = '_new';
 
@@ -267,24 +268,21 @@ class _ImportListSheetState extends State<ImportListSheet> {
                       ),
                       const SizedBox(height: 14),
                     ],
-                    DropdownButtonFormField<String>(
-                      initialValue: choice,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Tienda',
-                        filled: true,
-                        fillColor: AppTheme.field,
-                      ),
-                      items: [
+                    SearchableSelect<String>(
+                      label: 'Tienda',
+                      value: choice,
+                      options: [
                         for (final s in stores)
-                          DropdownMenuItem(value: s.id, child: Text(s.name)),
-                        const DropdownMenuItem(
+                          SearchSelectOption(value: s.id, label: s.name),
+                        const SearchSelectOption(
                           value: _newStore,
-                          child: Text('Nueva tienda'),
+                          label: 'Nueva tienda',
+                          pinned: true,
                         ),
                       ],
-                      onChanged:
-                          _busy ? null : (v) => setState(() => _storeChoice = v),
+                      onChanged: _busy
+                          ? null
+                          : (v) => setState(() => _storeChoice = v),
                     ),
                     if (choice == _newStore) ...[
                       const SizedBox(height: 10),

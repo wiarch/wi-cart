@@ -339,6 +339,8 @@ class SyncEngine {
           deviceId: Value(m['device_id']?.toString()),
           name: Value(m['name']?.toString() ?? ''),
           description: Value(m['description']?.toString()),
+          brand: Value(m['brand']?.toString()),
+          barcode: Value(m['barcode']?.toString()),
           categoryId: Value(m['category_id']?.toString()),
           unitId: Value(m['unit_id']?.toString()),
           basePrice: Value(_toDouble(m['base_price'])),
@@ -432,6 +434,8 @@ class SyncEngine {
             purchasedAt:
                 Value(_parseDt(m['purchased_at']) ?? DateTime.now().toUtc()),
             total: Value(_toDouble(m['total']) ?? 0),
+            budgetUsd: Value(_toDouble(m['budget_usd'])),
+            sessionSpentUsd: Value(_toDouble(m['session_spent_usd'])),
             clientUpdatedAt: Value(
                 _parseDt(m['client_updated_at']) ?? DateTime.now().toUtc()),
             updatedAt:

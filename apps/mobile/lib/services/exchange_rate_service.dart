@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// BCV rates (Bs per 1 USD / 1 EUR). Fetched on app open via bcv.today.
@@ -17,6 +19,7 @@ class ExchangeRateService extends ChangeNotifier {
   static const _kShowEur = 'bcv_show_eur';
   static const _kShowListTotal = 'show_list_grand_total';
   static const _kShowStoreBudget = 'show_store_budget';
+  static const _kShowTicketBs = 'show_ticket_bs';
 
   final Dio _dio;
 
@@ -34,6 +37,9 @@ class ExchangeRateService extends ChangeNotifier {
 
   /// When false, the store lists screen hides the purchase budget.
   bool showStoreBudget = false;
+
+  /// When false, tickets/PDF show USD only (no Bs conversion lines).
+  bool showTicketBs = false;
   bool loading = false;
   String? error;
 
@@ -47,6 +53,7 @@ class ExchangeRateService extends ChangeNotifier {
     showEur = prefs.getBool(_kShowEur) ?? false;
     showListGrandTotal = prefs.getBool(_kShowListTotal) ?? false;
     showStoreBudget = prefs.getBool(_kShowStoreBudget) ?? false;
+    showTicketBs = prefs.getBool(_kShowTicketBs) ?? false;
     effectiveDate = prefs.getString(_kEffective);
     final raw = prefs.getString(_kFetched);
     if (raw != null) fetchedAt = DateTime.tryParse(raw);
@@ -82,6 +89,13 @@ class ExchangeRateService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setShowTicketBs(bool value) async {
+    showTicketBs = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kShowTicketBs, value);
+    notifyListeners();
+  }
+
   Future<void> setShowEur(bool value) async {
     showEur = value;
     final prefs = await SharedPreferences.getInstance();
@@ -95,14 +109,14 @@ class ExchangeRateService extends ChangeNotifier {
   Future<void> refresh() async {
     loading = true;
     error = null;
-    notifyListeners();
+    // Avoid notifyListeners during an active build (e.g. sheet open).
+    _scheduleNotify();
     try {
+      // No custom headers: Cache-Control triggers a CORS preflight that
+      // bcv.today rejects (405). Simple GET already returns ACAO: *.
       final res = await _dio.get<Map<String, dynamic>>(
         apiUrl,
-        options: Options(
-          headers: {'Cache-Control': 'no-cache'},
-          responseType: ResponseType.json,
-        ),
+        options: Options(responseType: ResponseType.json),
       );
       final data = res.data ?? {};
       final usd = _asDouble(data['USD']);
@@ -129,8 +143,18 @@ class ExchangeRateService extends ChangeNotifier {
       // Keep last cached rates if any.
     } finally {
       loading = false;
-      notifyListeners();
+      _scheduleNotify();
     }
+  }
+
+  void _scheduleNotify() {
+    final binding = WidgetsBinding.instance;
+    if (binding.schedulerPhase == SchedulerPhase.idle ||
+        binding.schedulerPhase == SchedulerPhase.postFrameCallbacks) {
+      notifyListeners();
+      return;
+    }
+    binding.addPostFrameCallback((_) => notifyListeners());
   }
 
   double? toBs(double usd) {

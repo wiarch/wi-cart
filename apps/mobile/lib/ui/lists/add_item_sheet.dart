@@ -13,6 +13,7 @@ import '../widgets/category_style.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/image_crop_page.dart';
 import '../widgets/money_text.dart';
+import '../widgets/searchable_select.dart';
 
 class AddItemResult {
   AddItemResult({
@@ -259,6 +260,33 @@ Future<AddItemResult?> showAddItemSheet({
                   ),
                 );
               }
+              final remote = p.imagePath;
+              if (remote != null &&
+                  (remote.startsWith('http://') ||
+                      remote.startsWith('https://'))) {
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.network(
+                    remote,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        CategoryStyle.iconFor(cat?.icon),
+                        size: 20,
+                        color: color,
+                      ),
+                    ),
+                  ),
+                );
+              }
               return Container(
                 width: 40,
                 height: 40,
@@ -335,13 +363,28 @@ Future<AddItemResult?> showAddItemSheet({
                         ),
                         itemBuilder: (_, i) {
                           final p = suggestions[i];
+                          final brand = p.brand?.trim();
+                          final title = (brand != null && brand.isNotEmpty)
+                              ? '[$brand] ${p.name}'
+                              : p.name;
+                          final bits = <String>[];
+                          if (p.basePrice != null) {
+                            bits.add(moneySubtitle(rates, p.basePrice!));
+                          }
+                          if (p.barcode != null && p.barcode!.isNotEmpty) {
+                            bits.add(p.barcode!);
+                          }
                           return ListTile(
                             dense: true,
                             leading: thumb(p),
-                            title: Text(p.name),
-                            subtitle: p.basePrice == null
+                            title: Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: bits.isEmpty
                                 ? null
-                                : Text(moneySubtitle(rates, p.basePrice!)),
+                                : Text(bits.join(' · ')),
                             onTap: () {
                               setLocal(() {
                                 selected = p;
@@ -449,25 +492,18 @@ Future<AddItemResult?> showAddItemSheet({
                       const SizedBox(width: 12),
                       Expanded(
                         flex: 3,
-                        child: DropdownButtonFormField<Unit?>(
-                          // ignore: deprecated_member_use
+                        child: SearchableSelect<Unit?>(
+                          label: 'Unidad',
                           value: selectedUnit,
-                          isExpanded: true,
-                          items: units
-                              .map(
-                                (u) => DropdownMenuItem(
-                                  value: u,
-                                  child: Text(
-                                    '${u.name} (${u.abbreviation})',
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
-                              .toList(),
+                          options: [
+                            for (final u in units)
+                              SearchSelectOption(
+                                value: u,
+                                label: '${u.name} (${u.abbreviation ?? ''})',
+                                searchText: '${u.name} ${u.abbreviation ?? ''}',
+                              ),
+                          ],
                           onChanged: (u) => setLocal(() => selectedUnit = u),
-                          decoration: const InputDecoration(
-                            labelText: 'Unidad',
-                          ),
                         ),
                       ),
                     ],
@@ -527,47 +563,30 @@ Future<AddItemResult?> showAddItemSheet({
                       ),
                     ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<String?>(
-                    // ignore: deprecated_member_use
+                  SearchableSelect<String?>(
+                    label: 'Categoría',
                     value: categoryId,
-                    isExpanded: true,
-                    items: [
-                      const DropdownMenuItem(
+                    options: [
+                      const SearchSelectOption(
                         value: null,
-                        child: Text('Sin categoría'),
+                        label: 'Sin categoría',
                       ),
-                      ...categories.map(
-                        (c) => DropdownMenuItem(
+                      for (final c in categories)
+                        SearchSelectOption(
                           value: c.id,
-                          child: Row(
-                            children: [
-                              Icon(
-                                CategoryStyle.iconFor(c.icon),
-                                size: 18,
-                                color:
-                                    CategoryStyle.parseColor(c.color) ??
-                                    Colors.grey,
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  c.name,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
+                          label: c.name,
+                          leading: Icon(
+                            CategoryStyle.iconFor(c.icon),
+                            size: 18,
+                            color: CategoryStyle.parseColor(c.color) ??
+                                Colors.grey,
                           ),
                         ),
-                      ),
-                      const DropdownMenuItem(
+                      const SearchSelectOption(
                         value: _newCategoryKey,
-                        child: Row(
-                          children: [
-                            Icon(Icons.add, size: 18),
-                            SizedBox(width: 8),
-                            Text('Agregar nueva categoría'),
-                          ],
-                        ),
+                        label: 'Agregar nueva categoría',
+                        pinned: true,
+                        leading: Icon(Icons.add, size: 18),
                       ),
                     ],
                     onChanged: (v) async {
@@ -589,7 +608,6 @@ Future<AddItemResult?> showAddItemSheet({
                         categoryId = created.id;
                       });
                     },
-                    decoration: const InputDecoration(labelText: 'Categoría'),
                   ),
                   const SizedBox(height: 12),
                   TextField(

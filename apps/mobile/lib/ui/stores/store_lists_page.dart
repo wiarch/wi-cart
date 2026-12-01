@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app_scope.dart';
 import '../../data/database.dart';
+import '../../services/store_budgets.dart';
 import '../../utils/spend_math.dart';
 import '../../utils/streams.dart';
-import '../budget/budget_page.dart';
 import '../lists/list_card.dart';
 import '../widgets/confirm_dialog.dart';
 import '../theme/app_theme.dart';
 import '../widgets/add_fab.dart';
+import '../widgets/calculator_sheet.dart';
 import '../widgets/category_style.dart';
 import '../widgets/money_text.dart';
 import '../widgets/search_field.dart';
+import 'save_history_flow.dart';
 import 'store_dialogs.dart';
 
 /// Cart on the left. Purchase budget on the right when [showBudget] is on.
@@ -22,12 +23,16 @@ class _StoreSummary extends StatefulWidget {
     required this.cart,
     required this.showTotal,
     required this.showBudget,
+    this.storeId,
+    this.budgetEpoch = 0,
   });
 
   final double total;
   final double cart;
   final bool showTotal;
   final bool showBudget;
+  final String? storeId;
+  final int budgetEpoch;
 
   @override
   State<_StoreSummary> createState() => _StoreSummaryState();
@@ -40,12 +45,26 @@ class _StoreSummaryState extends State<_StoreSummary> {
   @override
   void initState() {
     super.initState();
-    SharedPreferences.getInstance().then((prefs) {
-      if (!mounted) return;
-      setState(() {
-        _usd = prefs.getDouble(BudgetPage.prefKey);
-        _loaded = true;
-      });
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _StoreSummary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.storeId != widget.storeId ||
+        oldWidget.budgetEpoch != widget.budgetEpoch) {
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    setState(() => _loaded = false);
+    final id = widget.storeId;
+    final usd = id == null ? null : await StoreBudgets.get(id);
+    if (!mounted) return;
+    setState(() {
+      _usd = usd;
+      _loaded = true;
     });
   }
 
@@ -173,6 +192,8 @@ class _StoreListsPageState extends State<StoreListsPage> {
   Stream<_Data>? _stream;
   final _search = TextEditingController();
   String? _name;
+  var _budgetEpoch = 0;
+  double _lastCart = 0;
 
   @override
   void dispose() {
@@ -192,6 +213,15 @@ class _StoreListsPageState extends State<StoreListsPage> {
     await scope.repo.deleteStore(store.id);
     await scope.sync.syncNow();
     if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _saveHistory(Store store) async {
+    final ok = await runSaveStoreHistoryFlow(
+      context,
+      store: store,
+      cartTotalUsd: _lastCart,
+    );
+    if (ok && mounted) setState(() => _budgetEpoch++);
   }
 
   @override
@@ -214,6 +244,13 @@ class _StoreListsPageState extends State<StoreListsPage> {
       appBar: AppBar(
         title: Text(_name ?? store?.name ?? 'Sin tienda'),
         actions: [
+          const CalculatorButton(),
+          if (store != null)
+            IconButton(
+              tooltip: 'Guardar historial',
+              icon: const Icon(Icons.history),
+              onPressed: () => _saveHistory(store),
+            ),
           if (store != null)
             IconButton(
               tooltip: 'Eliminar tienda',
@@ -301,6 +338,7 @@ class _StoreListsPageState extends State<StoreListsPage> {
     }
     final ownItems = [for (final l in lists) ...?itemsByList[l.id]];
     final totals = listTotals(ownItems);
+    _lastCart = totals.$2;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 88),
@@ -330,6 +368,8 @@ class _StoreListsPageState extends State<StoreListsPage> {
           cart: totals.$2,
           showTotal: AppScope.of(context).rates.showListGrandTotal,
           showBudget: AppScope.of(context).rates.showStoreBudget,
+          storeId: store?.id,
+          budgetEpoch: _budgetEpoch,
         ),
         if (lists.isEmpty)
           Padding(

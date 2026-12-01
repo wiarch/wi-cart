@@ -1281,6 +1281,26 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _brandMeta = const VerificationMeta('brand');
+  @override
+  late final GeneratedColumn<String> brand = GeneratedColumn<String>(
+    'brand',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _barcodeMeta = const VerificationMeta(
+    'barcode',
+  );
+  @override
+  late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
+    'barcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _categoryIdMeta = const VerificationMeta(
     'categoryId',
   );
@@ -1360,6 +1380,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     deletedAt,
     name,
     description,
+    brand,
+    barcode,
     categoryId,
     unitId,
     basePrice,
@@ -1444,6 +1466,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
           data['description']!,
           _descriptionMeta,
         ),
+      );
+    }
+    if (data.containsKey('brand')) {
+      context.handle(
+        _brandMeta,
+        brand.isAcceptableOrUnknown(data['brand']!, _brandMeta),
+      );
+    }
+    if (data.containsKey('barcode')) {
+      context.handle(
+        _barcodeMeta,
+        barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
       );
     }
     if (data.containsKey('category_id')) {
@@ -1533,6 +1567,14 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       ),
+      brand: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}brand'],
+      ),
+      barcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}barcode'],
+      ),
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category_id'],
@@ -1576,6 +1618,8 @@ class Product extends DataClass implements Insertable<Product> {
   final DateTime? deletedAt;
   final String name;
   final String? description;
+  final String? brand;
+  final String? barcode;
   final String? categoryId;
   final String? unitId;
   final double? basePrice;
@@ -1592,6 +1636,8 @@ class Product extends DataClass implements Insertable<Product> {
     this.deletedAt,
     required this.name,
     this.description,
+    this.brand,
+    this.barcode,
     this.categoryId,
     this.unitId,
     this.basePrice,
@@ -1618,6 +1664,12 @@ class Product extends DataClass implements Insertable<Product> {
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || brand != null) {
+      map['brand'] = Variable<String>(brand);
+    }
+    if (!nullToAbsent || barcode != null) {
+      map['barcode'] = Variable<String>(barcode);
     }
     if (!nullToAbsent || categoryId != null) {
       map['category_id'] = Variable<String>(categoryId);
@@ -1657,6 +1709,12 @@ class Product extends DataClass implements Insertable<Product> {
       description: description == null && nullToAbsent
           ? const Value.absent()
           : Value(description),
+      brand: brand == null && nullToAbsent
+          ? const Value.absent()
+          : Value(brand),
+      barcode: barcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(barcode),
       categoryId: categoryId == null && nullToAbsent
           ? const Value.absent()
           : Value(categoryId),
@@ -1691,6 +1749,8 @@ class Product extends DataClass implements Insertable<Product> {
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       name: serializer.fromJson<String>(json['name']),
       description: serializer.fromJson<String?>(json['description']),
+      brand: serializer.fromJson<String?>(json['brand']),
+      barcode: serializer.fromJson<String?>(json['barcode']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
       unitId: serializer.fromJson<String?>(json['unitId']),
       basePrice: serializer.fromJson<double?>(json['basePrice']),
@@ -1712,6 +1772,8 @@ class Product extends DataClass implements Insertable<Product> {
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'name': serializer.toJson<String>(name),
       'description': serializer.toJson<String?>(description),
+      'brand': serializer.toJson<String?>(brand),
+      'barcode': serializer.toJson<String?>(barcode),
       'categoryId': serializer.toJson<String?>(categoryId),
       'unitId': serializer.toJson<String?>(unitId),
       'basePrice': serializer.toJson<double?>(basePrice),
@@ -1731,6 +1793,8 @@ class Product extends DataClass implements Insertable<Product> {
     Value<DateTime?> deletedAt = const Value.absent(),
     String? name,
     Value<String?> description = const Value.absent(),
+    Value<String?> brand = const Value.absent(),
+    Value<String?> barcode = const Value.absent(),
     Value<String?> categoryId = const Value.absent(),
     Value<String?> unitId = const Value.absent(),
     Value<double?> basePrice = const Value.absent(),
@@ -1747,6 +1811,8 @@ class Product extends DataClass implements Insertable<Product> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     name: name ?? this.name,
     description: description.present ? description.value : this.description,
+    brand: brand.present ? brand.value : this.brand,
+    barcode: barcode.present ? barcode.value : this.barcode,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     unitId: unitId.present ? unitId.value : this.unitId,
     basePrice: basePrice.present ? basePrice.value : this.basePrice,
@@ -1771,6 +1837,8 @@ class Product extends DataClass implements Insertable<Product> {
       description: data.description.present
           ? data.description.value
           : this.description,
+      brand: data.brand.present ? data.brand.value : this.brand,
+      barcode: data.barcode.present ? data.barcode.value : this.barcode,
       categoryId: data.categoryId.present
           ? data.categoryId.value
           : this.categoryId,
@@ -1798,6 +1866,8 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('deletedAt: $deletedAt, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
+          ..write('brand: $brand, ')
+          ..write('barcode: $barcode, ')
           ..write('categoryId: $categoryId, ')
           ..write('unitId: $unitId, ')
           ..write('basePrice: $basePrice, ')
@@ -1819,6 +1889,8 @@ class Product extends DataClass implements Insertable<Product> {
     deletedAt,
     name,
     description,
+    brand,
+    barcode,
     categoryId,
     unitId,
     basePrice,
@@ -1839,6 +1911,8 @@ class Product extends DataClass implements Insertable<Product> {
           other.deletedAt == this.deletedAt &&
           other.name == this.name &&
           other.description == this.description &&
+          other.brand == this.brand &&
+          other.barcode == this.barcode &&
           other.categoryId == this.categoryId &&
           other.unitId == this.unitId &&
           other.basePrice == this.basePrice &&
@@ -1857,6 +1931,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<DateTime?> deletedAt;
   final Value<String> name;
   final Value<String?> description;
+  final Value<String?> brand;
+  final Value<String?> barcode;
   final Value<String?> categoryId;
   final Value<String?> unitId;
   final Value<double?> basePrice;
@@ -1874,6 +1950,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.deletedAt = const Value.absent(),
     this.name = const Value.absent(),
     this.description = const Value.absent(),
+    this.brand = const Value.absent(),
+    this.barcode = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.unitId = const Value.absent(),
     this.basePrice = const Value.absent(),
@@ -1892,6 +1970,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.deletedAt = const Value.absent(),
     required String name,
     this.description = const Value.absent(),
+    this.brand = const Value.absent(),
+    this.barcode = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.unitId = const Value.absent(),
     this.basePrice = const Value.absent(),
@@ -1914,6 +1994,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<DateTime>? deletedAt,
     Expression<String>? name,
     Expression<String>? description,
+    Expression<String>? brand,
+    Expression<String>? barcode,
     Expression<String>? categoryId,
     Expression<String>? unitId,
     Expression<double>? basePrice,
@@ -1932,6 +2014,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (name != null) 'name': name,
       if (description != null) 'description': description,
+      if (brand != null) 'brand': brand,
+      if (barcode != null) 'barcode': barcode,
       if (categoryId != null) 'category_id': categoryId,
       if (unitId != null) 'unit_id': unitId,
       if (basePrice != null) 'base_price': basePrice,
@@ -1952,6 +2036,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<DateTime?>? deletedAt,
     Value<String>? name,
     Value<String?>? description,
+    Value<String?>? brand,
+    Value<String?>? barcode,
     Value<String?>? categoryId,
     Value<String?>? unitId,
     Value<double?>? basePrice,
@@ -1970,6 +2056,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       deletedAt: deletedAt ?? this.deletedAt,
       name: name ?? this.name,
       description: description ?? this.description,
+      brand: brand ?? this.brand,
+      barcode: barcode ?? this.barcode,
       categoryId: categoryId ?? this.categoryId,
       unitId: unitId ?? this.unitId,
       basePrice: basePrice ?? this.basePrice,
@@ -2010,6 +2098,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (description.present) {
       map['description'] = Variable<String>(description.value);
     }
+    if (brand.present) {
+      map['brand'] = Variable<String>(brand.value);
+    }
+    if (barcode.present) {
+      map['barcode'] = Variable<String>(barcode.value);
+    }
     if (categoryId.present) {
       map['category_id'] = Variable<String>(categoryId.value);
     }
@@ -2046,6 +2140,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('deletedAt: $deletedAt, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
+          ..write('brand: $brand, ')
+          ..write('barcode: $barcode, ')
           ..write('categoryId: $categoryId, ')
           ..write('unitId: $unitId, ')
           ..write('basePrice: $basePrice, ')
@@ -4548,6 +4644,28 @@ class $PurchaseHistoriesTable extends PurchaseHistories
     requiredDuringInsert: false,
     defaultValue: const Constant(0.0),
   );
+  static const VerificationMeta _budgetUsdMeta = const VerificationMeta(
+    'budgetUsd',
+  );
+  @override
+  late final GeneratedColumn<double> budgetUsd = GeneratedColumn<double>(
+    'budget_usd',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sessionSpentUsdMeta = const VerificationMeta(
+    'sessionSpentUsd',
+  );
+  @override
+  late final GeneratedColumn<double> sessionSpentUsd = GeneratedColumn<double>(
+    'session_spent_usd',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4561,6 +4679,8 @@ class $PurchaseHistoriesTable extends PurchaseHistories
     storeLocation,
     purchasedAt,
     total,
+    budgetUsd,
+    sessionSpentUsd,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4659,6 +4779,21 @@ class $PurchaseHistoriesTable extends PurchaseHistories
         total.isAcceptableOrUnknown(data['total']!, _totalMeta),
       );
     }
+    if (data.containsKey('budget_usd')) {
+      context.handle(
+        _budgetUsdMeta,
+        budgetUsd.isAcceptableOrUnknown(data['budget_usd']!, _budgetUsdMeta),
+      );
+    }
+    if (data.containsKey('session_spent_usd')) {
+      context.handle(
+        _sessionSpentUsdMeta,
+        sessionSpentUsd.isAcceptableOrUnknown(
+          data['session_spent_usd']!,
+          _sessionSpentUsdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4712,6 +4847,14 @@ class $PurchaseHistoriesTable extends PurchaseHistories
         DriftSqlType.double,
         data['${effectivePrefix}total'],
       )!,
+      budgetUsd: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}budget_usd'],
+      ),
+      sessionSpentUsd: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}session_spent_usd'],
+      ),
     );
   }
 
@@ -4733,6 +4876,12 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
   final String? storeLocation;
   final DateTime purchasedAt;
   final double total;
+
+  /// Store budget snapshot when the session was saved.
+  final double? budgetUsd;
+
+  /// Real amount spent for the whole store session (same on every list ticket).
+  final double? sessionSpentUsd;
   const PurchaseHistory({
     required this.id,
     this.userId,
@@ -4745,6 +4894,8 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
     this.storeLocation,
     required this.purchasedAt,
     required this.total,
+    this.budgetUsd,
+    this.sessionSpentUsd,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4770,6 +4921,12 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
     }
     map['purchased_at'] = Variable<DateTime>(purchasedAt);
     map['total'] = Variable<double>(total);
+    if (!nullToAbsent || budgetUsd != null) {
+      map['budget_usd'] = Variable<double>(budgetUsd);
+    }
+    if (!nullToAbsent || sessionSpentUsd != null) {
+      map['session_spent_usd'] = Variable<double>(sessionSpentUsd);
+    }
     return map;
   }
 
@@ -4796,6 +4953,12 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
           : Value(storeLocation),
       purchasedAt: Value(purchasedAt),
       total: Value(total),
+      budgetUsd: budgetUsd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(budgetUsd),
+      sessionSpentUsd: sessionSpentUsd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionSpentUsd),
     );
   }
 
@@ -4816,6 +4979,8 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
       storeLocation: serializer.fromJson<String?>(json['storeLocation']),
       purchasedAt: serializer.fromJson<DateTime>(json['purchasedAt']),
       total: serializer.fromJson<double>(json['total']),
+      budgetUsd: serializer.fromJson<double?>(json['budgetUsd']),
+      sessionSpentUsd: serializer.fromJson<double?>(json['sessionSpentUsd']),
     );
   }
   @override
@@ -4833,6 +4998,8 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
       'storeLocation': serializer.toJson<String?>(storeLocation),
       'purchasedAt': serializer.toJson<DateTime>(purchasedAt),
       'total': serializer.toJson<double>(total),
+      'budgetUsd': serializer.toJson<double?>(budgetUsd),
+      'sessionSpentUsd': serializer.toJson<double?>(sessionSpentUsd),
     };
   }
 
@@ -4848,6 +5015,8 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
     Value<String?> storeLocation = const Value.absent(),
     DateTime? purchasedAt,
     double? total,
+    Value<double?> budgetUsd = const Value.absent(),
+    Value<double?> sessionSpentUsd = const Value.absent(),
   }) => PurchaseHistory(
     id: id ?? this.id,
     userId: userId.present ? userId.value : this.userId,
@@ -4864,6 +5033,10 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
         : this.storeLocation,
     purchasedAt: purchasedAt ?? this.purchasedAt,
     total: total ?? this.total,
+    budgetUsd: budgetUsd.present ? budgetUsd.value : this.budgetUsd,
+    sessionSpentUsd: sessionSpentUsd.present
+        ? sessionSpentUsd.value
+        : this.sessionSpentUsd,
   );
   PurchaseHistory copyWithCompanion(PurchaseHistoriesCompanion data) {
     return PurchaseHistory(
@@ -4886,6 +5059,10 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
           ? data.purchasedAt.value
           : this.purchasedAt,
       total: data.total.present ? data.total.value : this.total,
+      budgetUsd: data.budgetUsd.present ? data.budgetUsd.value : this.budgetUsd,
+      sessionSpentUsd: data.sessionSpentUsd.present
+          ? data.sessionSpentUsd.value
+          : this.sessionSpentUsd,
     );
   }
 
@@ -4902,7 +5079,9 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
           ..write('shoppingListId: $shoppingListId, ')
           ..write('storeLocation: $storeLocation, ')
           ..write('purchasedAt: $purchasedAt, ')
-          ..write('total: $total')
+          ..write('total: $total, ')
+          ..write('budgetUsd: $budgetUsd, ')
+          ..write('sessionSpentUsd: $sessionSpentUsd')
           ..write(')'))
         .toString();
   }
@@ -4920,6 +5099,8 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
     storeLocation,
     purchasedAt,
     total,
+    budgetUsd,
+    sessionSpentUsd,
   );
   @override
   bool operator ==(Object other) =>
@@ -4935,7 +5116,9 @@ class PurchaseHistory extends DataClass implements Insertable<PurchaseHistory> {
           other.shoppingListId == this.shoppingListId &&
           other.storeLocation == this.storeLocation &&
           other.purchasedAt == this.purchasedAt &&
-          other.total == this.total);
+          other.total == this.total &&
+          other.budgetUsd == this.budgetUsd &&
+          other.sessionSpentUsd == this.sessionSpentUsd);
 }
 
 class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
@@ -4950,6 +5133,8 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
   final Value<String?> storeLocation;
   final Value<DateTime> purchasedAt;
   final Value<double> total;
+  final Value<double?> budgetUsd;
+  final Value<double?> sessionSpentUsd;
   final Value<int> rowid;
   const PurchaseHistoriesCompanion({
     this.id = const Value.absent(),
@@ -4963,6 +5148,8 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
     this.storeLocation = const Value.absent(),
     this.purchasedAt = const Value.absent(),
     this.total = const Value.absent(),
+    this.budgetUsd = const Value.absent(),
+    this.sessionSpentUsd = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PurchaseHistoriesCompanion.insert({
@@ -4977,6 +5164,8 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
     this.storeLocation = const Value.absent(),
     required DateTime purchasedAt,
     this.total = const Value.absent(),
+    this.budgetUsd = const Value.absent(),
+    this.sessionSpentUsd = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        clientUpdatedAt = Value(clientUpdatedAt),
@@ -4995,6 +5184,8 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
     Expression<String>? storeLocation,
     Expression<DateTime>? purchasedAt,
     Expression<double>? total,
+    Expression<double>? budgetUsd,
+    Expression<double>? sessionSpentUsd,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5009,6 +5200,8 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
       if (storeLocation != null) 'store_location': storeLocation,
       if (purchasedAt != null) 'purchased_at': purchasedAt,
       if (total != null) 'total': total,
+      if (budgetUsd != null) 'budget_usd': budgetUsd,
+      if (sessionSpentUsd != null) 'session_spent_usd': sessionSpentUsd,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5025,6 +5218,8 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
     Value<String?>? storeLocation,
     Value<DateTime>? purchasedAt,
     Value<double>? total,
+    Value<double?>? budgetUsd,
+    Value<double?>? sessionSpentUsd,
     Value<int>? rowid,
   }) {
     return PurchaseHistoriesCompanion(
@@ -5039,6 +5234,8 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
       storeLocation: storeLocation ?? this.storeLocation,
       purchasedAt: purchasedAt ?? this.purchasedAt,
       total: total ?? this.total,
+      budgetUsd: budgetUsd ?? this.budgetUsd,
+      sessionSpentUsd: sessionSpentUsd ?? this.sessionSpentUsd,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5079,6 +5276,12 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
     if (total.present) {
       map['total'] = Variable<double>(total.value);
     }
+    if (budgetUsd.present) {
+      map['budget_usd'] = Variable<double>(budgetUsd.value);
+    }
+    if (sessionSpentUsd.present) {
+      map['session_spent_usd'] = Variable<double>(sessionSpentUsd.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5099,6 +5302,8 @@ class PurchaseHistoriesCompanion extends UpdateCompanion<PurchaseHistory> {
           ..write('storeLocation: $storeLocation, ')
           ..write('purchasedAt: $purchasedAt, ')
           ..write('total: $total, ')
+          ..write('budgetUsd: $budgetUsd, ')
+          ..write('sessionSpentUsd: $sessionSpentUsd, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7715,6 +7920,8 @@ typedef $$ProductsTableCreateCompanionBuilder =
       Value<DateTime?> deletedAt,
       required String name,
       Value<String?> description,
+      Value<String?> brand,
+      Value<String?> barcode,
       Value<String?> categoryId,
       Value<String?> unitId,
       Value<double?> basePrice,
@@ -7734,6 +7941,8 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<DateTime?> deletedAt,
       Value<String> name,
       Value<String?> description,
+      Value<String?> brand,
+      Value<String?> barcode,
       Value<String?> categoryId,
       Value<String?> unitId,
       Value<double?> basePrice,
@@ -7794,6 +8003,16 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get barcode => $composableBuilder(
+    column: $table.barcode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7882,6 +8101,16 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => ColumnOrderings(column),
@@ -7953,6 +8182,12 @@ class $$ProductsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get brand =>
+      $composableBuilder(column: $table.brand, builder: (column) => column);
+
+  GeneratedColumn<String> get barcode =>
+      $composableBuilder(column: $table.barcode, builder: (column) => column);
+
   GeneratedColumn<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => column,
@@ -8015,6 +8250,8 @@ class $$ProductsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> brand = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 Value<String?> unitId = const Value.absent(),
                 Value<double?> basePrice = const Value.absent(),
@@ -8032,6 +8269,8 @@ class $$ProductsTableTableManager
                 deletedAt: deletedAt,
                 name: name,
                 description: description,
+                brand: brand,
+                barcode: barcode,
                 categoryId: categoryId,
                 unitId: unitId,
                 basePrice: basePrice,
@@ -8051,6 +8290,8 @@ class $$ProductsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 required String name,
                 Value<String?> description = const Value.absent(),
+                Value<String?> brand = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 Value<String?> unitId = const Value.absent(),
                 Value<double?> basePrice = const Value.absent(),
@@ -8068,6 +8309,8 @@ class $$ProductsTableTableManager
                 deletedAt: deletedAt,
                 name: name,
                 description: description,
+                brand: brand,
+                barcode: barcode,
                 categoryId: categoryId,
                 unitId: unitId,
                 basePrice: basePrice,
@@ -9205,6 +9448,8 @@ typedef $$PurchaseHistoriesTableCreateCompanionBuilder =
       Value<String?> storeLocation,
       required DateTime purchasedAt,
       Value<double> total,
+      Value<double?> budgetUsd,
+      Value<double?> sessionSpentUsd,
       Value<int> rowid,
     });
 typedef $$PurchaseHistoriesTableUpdateCompanionBuilder =
@@ -9220,6 +9465,8 @@ typedef $$PurchaseHistoriesTableUpdateCompanionBuilder =
       Value<String?> storeLocation,
       Value<DateTime> purchasedAt,
       Value<double> total,
+      Value<double?> budgetUsd,
+      Value<double?> sessionSpentUsd,
       Value<int> rowid,
     });
 
@@ -9284,6 +9531,16 @@ class $$PurchaseHistoriesTableFilterComposer
 
   ColumnFilters<double> get total => $composableBuilder(
     column: $table.total,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get budgetUsd => $composableBuilder(
+    column: $table.budgetUsd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sessionSpentUsd => $composableBuilder(
+    column: $table.sessionSpentUsd,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9351,6 +9608,16 @@ class $$PurchaseHistoriesTableOrderingComposer
     column: $table.total,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get budgetUsd => $composableBuilder(
+    column: $table.budgetUsd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sessionSpentUsd => $composableBuilder(
+    column: $table.sessionSpentUsd,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PurchaseHistoriesTableAnnotationComposer
@@ -9402,6 +9669,14 @@ class $$PurchaseHistoriesTableAnnotationComposer
 
   GeneratedColumn<double> get total =>
       $composableBuilder(column: $table.total, builder: (column) => column);
+
+  GeneratedColumn<double> get budgetUsd =>
+      $composableBuilder(column: $table.budgetUsd, builder: (column) => column);
+
+  GeneratedColumn<double> get sessionSpentUsd => $composableBuilder(
+    column: $table.sessionSpentUsd,
+    builder: (column) => column,
+  );
 }
 
 class $$PurchaseHistoriesTableTableManager
@@ -9455,6 +9730,8 @@ class $$PurchaseHistoriesTableTableManager
                 Value<String?> storeLocation = const Value.absent(),
                 Value<DateTime> purchasedAt = const Value.absent(),
                 Value<double> total = const Value.absent(),
+                Value<double?> budgetUsd = const Value.absent(),
+                Value<double?> sessionSpentUsd = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PurchaseHistoriesCompanion(
                 id: id,
@@ -9468,6 +9745,8 @@ class $$PurchaseHistoriesTableTableManager
                 storeLocation: storeLocation,
                 purchasedAt: purchasedAt,
                 total: total,
+                budgetUsd: budgetUsd,
+                sessionSpentUsd: sessionSpentUsd,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9483,6 +9762,8 @@ class $$PurchaseHistoriesTableTableManager
                 Value<String?> storeLocation = const Value.absent(),
                 required DateTime purchasedAt,
                 Value<double> total = const Value.absent(),
+                Value<double?> budgetUsd = const Value.absent(),
+                Value<double?> sessionSpentUsd = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PurchaseHistoriesCompanion.insert(
                 id: id,
@@ -9496,6 +9777,8 @@ class $$PurchaseHistoriesTableTableManager
                 storeLocation: storeLocation,
                 purchasedAt: purchasedAt,
                 total: total,
+                budgetUsd: budgetUsd,
+                sessionSpentUsd: sessionSpentUsd,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

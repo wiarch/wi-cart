@@ -18,6 +18,8 @@ class PurchaseHistory extends Model
         'store_location',
         'purchased_at',
         'total',
+        'budget_usd',
+        'session_spent_usd',
         'client_updated_at',
         'created_at',
         'updated_at',
@@ -33,6 +35,8 @@ class PurchaseHistory extends Model
         return [
             'purchased_at' => 'datetime',
             'total' => 'decimal:2',
+            'budget_usd' => 'decimal:2',
+            'session_spent_usd' => 'decimal:2',
             'client_updated_at' => 'datetime',
             'deleted_at' => 'datetime',
         ];

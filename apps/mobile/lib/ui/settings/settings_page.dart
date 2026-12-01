@@ -124,6 +124,16 @@ class SettingsPage extends StatelessWidget {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
+                title: const Text('Mostrar Bs en tickets'),
+                subtitle: const Text(
+                  'Desactivado: tickets y PDF solo en USD. '
+                  'Activado: también muestra bolívares.',
+                ),
+                value: rates.showTicketBs,
+                onChanged: (v) => rates.setShowTicketBs(v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
                 title: const Text('Incluir tasa Euro (BCV)'),
                 subtitle: const Text(
                   'Además del dólar, muestra el equivalente en euros '
