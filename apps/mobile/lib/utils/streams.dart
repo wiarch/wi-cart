@@ -1,38 +1,50 @@
 import 'dart:async';
 
 /// Emits [combine] of latest values once both streams have emitted.
+///
+/// Returns a **broadcast** stream so Flutter rebuilds / multiple listeners
+/// do not hit "Bad state: Stream has already been listened to".
 Stream<R> combineLatest2<A, B, R>(
   Stream<A> a,
   Stream<B> b,
   R Function(A, B) combine,
 ) {
-  final controller = StreamController<R>();
+  late StreamController<R> controller;
+  StreamSubscription<dynamic>? subA;
+  StreamSubscription<dynamic>? subB;
   A? va;
   B? vb;
   var ha = false, hb = false;
+
   void emit() {
     if (ha && hb && !controller.isClosed) {
       controller.add(combine(va as A, vb as B));
     }
   }
 
-  final subs = <StreamSubscription<dynamic>>[
-    a.listen((v) {
-      va = v;
-      ha = true;
-      emit();
-    }, onError: controller.addError),
-    b.listen((v) {
-      vb = v;
-      hb = true;
-      emit();
-    }, onError: controller.addError),
-  ];
-  controller.onCancel = () async {
-    for (final s in subs) {
-      await s.cancel();
-    }
-  };
+  controller = StreamController<R>.broadcast(
+    onListen: () {
+      if (subA != null) return;
+      subA = a.listen((v) {
+        va = v;
+        ha = true;
+        emit();
+      }, onError: controller.addError);
+      subB = b.listen((v) {
+        vb = v;
+        hb = true;
+        emit();
+      }, onError: controller.addError);
+    },
+    onCancel: () async {
+      if (controller.hasListener) return;
+      await subA?.cancel();
+      await subB?.cancel();
+      subA = null;
+      subB = null;
+    },
+  );
+
   return controller.stream;
 }
 

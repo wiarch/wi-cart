@@ -8,7 +8,7 @@ import '../widgets/money_text.dart';
 import '../widgets/spend_chart.dart';
 
 /// Spend breakdown by category for a single list.
-class ListSpendPage extends StatelessWidget {
+class ListSpendPage extends StatefulWidget {
   const ListSpendPage({
     super.key,
     required this.listId,
@@ -19,17 +19,29 @@ class ListSpendPage extends StatelessWidget {
   final String listName;
 
   @override
+  State<ListSpendPage> createState() => _ListSpendPageState();
+}
+
+class _ListSpendPageState extends State<ListSpendPage> {
+  Stream<(List<ListItem>, List<Product>, List<Category>)>? _stream;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _stream ??= combineLatest3(
+      AppScope.of(context).repo.watchItems(widget.listId),
+      AppScope.of(context).repo.watchProducts(),
+      AppScope.of(context).repo.watchCategories(),
+      (List<ListItem> i, List<Product> p, List<Category> c) => (i, p, c),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final repo = AppScope.of(context).repo;
     return Scaffold(
-      appBar: AppBar(title: Text('Gastos · $listName')),
+      appBar: AppBar(title: Text('Gastos · ${widget.listName}')),
       body: StreamBuilder<(List<ListItem>, List<Product>, List<Category>)>(
-        stream: combineLatest3(
-          repo.watchItems(listId),
-          repo.watchProducts(),
-          repo.watchCategories(),
-          (List<ListItem> i, List<Product> p, List<Category> c) => (i, p, c),
-        ),
+        stream: _stream,
         builder: (context, snap) {
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());

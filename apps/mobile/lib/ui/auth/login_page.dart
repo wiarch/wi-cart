@@ -41,6 +41,9 @@ class _LoginPageState extends State<LoginPage> {
   );
 
   StreamSubscription<GoogleSignInAuthenticationEvent>? _authSub;
+  /// GIS button must be created once — rebuilds spawn extra platform views
+  /// and can trigger "Stream has already been listened to".
+  Widget? _googleButton;
   bool _busy = false;
   String? _error;
 
@@ -48,6 +51,7 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     super.initState();
     if (kIsWeb) {
+      _googleButton = buildGoogleSignInButton();
       unawaited(_wireWebGoogleAuth());
     }
   }
@@ -55,6 +59,7 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _wireWebGoogleAuth() async {
     try {
       await _googleInit;
+      await _authSub?.cancel();
       _authSub = GoogleSignIn.instance.authenticationEvents.listen(
         (event) {
           if (event is GoogleSignInAuthenticationEventSignIn) {
@@ -72,14 +77,16 @@ class _LoginPageState extends State<LoginPage> {
                 'No se pudo iniciar sesión con Google. Intenta de nuevo.',
           );
         },
+        cancelOnError: false,
       );
       // Resume session if GIS still has a recent credential.
       unawaited(GoogleSignIn.instance.attemptLightweightAuthentication());
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(
-          () => _error =
-              'No se pudo preparar el inicio con Google. Recarga la página.',
+          () => _error = e.toString().contains('already been listened')
+              ? 'Recarga la página para iniciar con Google.'
+              : 'No se pudo preparar el inicio con Google. Recarga la página.',
         );
       }
     }
@@ -87,7 +94,9 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
-    unawaited(_authSub?.cancel() ?? Future<void>.value());
+    final sub = _authSub;
+    _authSub = null;
+    unawaited(sub?.cancel() ?? Future<void>.value());
     super.dispose();
   }
 
@@ -274,7 +283,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                     ),
-                  Center(child: buildGoogleSignInButton()),
+                  Center(child: _googleButton ?? buildGoogleSignInButton()),
                 ] else
                   DecoratedBox(
                     decoration: BoxDecoration(
