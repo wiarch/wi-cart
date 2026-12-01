@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,8 +9,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../app_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/confirm_dialog.dart';
+import 'google_web_button.dart';
 
-// Web OAuth client ID (public). Android client is bound by package + SHA-1, not used in code.
+// Web OAuth client (public). Must match Authorized JavaScript origins.
+const _googleWebClientId = String.fromEnvironment(
+  'GOOGLE_WEB_CLIENT_ID',
+  defaultValue:
+      '572243431646-7l4h2pk31ds8in2v6ibnf7bvbkb3p47j.apps.googleusercontent.com',
+);
+
+// Server / Android client used as audience for id_token when available.
 const _googleServerClientId = String.fromEnvironment(
   'GOOGLE_SERVER_CLIENT_ID',
   defaultValue:
@@ -25,21 +36,98 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   static final Future<void> _googleInit = GoogleSignIn.instance.initialize(
+    clientId: kIsWeb ? _googleWebClientId : null,
     serverClientId: _googleServerClientId,
   );
 
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _authSub;
   bool _busy = false;
   String? _error;
 
-  Future<void> _signIn() async {
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) {
+      unawaited(_wireWebGoogleAuth());
+    }
+  }
+
+  Future<void> _wireWebGoogleAuth() async {
+    try {
+      await _googleInit;
+      _authSub = GoogleSignIn.instance.authenticationEvents.listen(
+        (event) {
+          if (event is GoogleSignInAuthenticationEventSignIn) {
+            unawaited(_finishWithAccount(event.user));
+          }
+        },
+        onError: (Object e) {
+          if (!mounted) return;
+          if (e is GoogleSignInException &&
+              e.code == GoogleSignInExceptionCode.canceled) {
+            return;
+          }
+          setState(
+            () => _error =
+                'No se pudo iniciar sesión con Google. Intenta de nuevo.',
+          );
+        },
+      );
+      // Resume session if GIS still has a recent credential.
+      unawaited(GoogleSignIn.instance.attemptLightweightAuthentication());
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error =
+              'No se pudo preparar el inicio con Google. Recarga la página.',
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_authSub?.cancel() ?? Future<void>.value());
+    super.dispose();
+  }
+
+  Future<void> _signInNative() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await _googleInit;
+      final account = await GoogleSignIn.instance.authenticate();
+      await _finishWithAccount(account);
+    } on GoogleSignInException catch (e) {
+      if (mounted && e.code != GoogleSignInExceptionCode.canceled) {
+        setState(
+          () => _error =
+              'No se pudo iniciar sesión con Google. Intenta de nuevo.',
+        );
+      }
+    } on DioException catch (e) {
+      _setDioError(e);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'Ocurrió un error inesperado. Intenta de nuevo.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _finishWithAccount(GoogleSignInAccount account) async {
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     final scope = AppScope.of(context);
     try {
-      await _googleInit;
-      final account = await GoogleSignIn.instance.authenticate();
       final idToken = account.authentication.idToken;
       if (idToken == null) throw StateError('Google no devolvió id_token');
       await scope.api.loginWithGoogle(idToken: idToken);
@@ -70,21 +158,8 @@ class _LoginPageState extends State<LoginPage> {
       }
       if (!mounted) return;
       widget.onAuthed();
-    } on GoogleSignInException catch (e) {
-      if (mounted && e.code != GoogleSignInExceptionCode.canceled) {
-        setState(
-          () => _error =
-              'No se pudo iniciar sesión con Google. Intenta de nuevo.',
-        );
-      }
     } on DioException catch (e) {
-      if (mounted) {
-        setState(
-          () => _error = e.response == null
-              ? 'No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.'
-              : 'El servidor rechazó el inicio de sesión. Intenta de nuevo.',
-        );
-      }
+      _setDioError(e);
     } catch (_) {
       if (mounted) {
         setState(
@@ -94,6 +169,15 @@ class _LoginPageState extends State<LoginPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _setDioError(DioException e) {
+    if (!mounted) return;
+    setState(
+      () => _error = e.response == null
+          ? 'No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.'
+          : 'El servidor rechazó el inicio de sesión. Intenta de nuevo.',
+    );
   }
 
   Future<void> _enterGuest() async {
@@ -180,39 +264,51 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.ink800.withValues(alpha: 0.14),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
+                if (kIsWeb) ...[
+                  if (_busy)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                    ],
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: FilledButton.icon(
-                      onPressed: _busy ? null : _signIn,
-                      style: FilledButton.styleFrom(
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                    ),
+                  Center(child: buildGoogleSignInButton()),
+                ] else
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.ink800.withValues(alpha: 0.14),
+                          blurRadius: 18,
+                          offset: const Offset(0, 8),
                         ),
+                      ],
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: FilledButton.icon(
+                        onPressed: _busy ? null : _signInNative,
+                        style: FilledButton.styleFrom(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        icon: _busy
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.account_circle),
+                        label: const Text('Continuar con Google'),
                       ),
-                      icon: _busy
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.account_circle),
-                      label: const Text('Continuar con Google'),
                     ),
                   ),
-                ),
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
