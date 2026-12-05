@@ -357,7 +357,7 @@ class _BudgetPageState extends State<BudgetPage> {
             icon: const Icon(Icons.edit_outlined, color: _ink),
             onPressed: () => _openRateSheet(rates),
           ),
-          AppMenuButton(onLogout: widget.onLogout, gearIcon: true),
+          AppMenuButton(onLogout: widget.onLogout),
         ],
       ),
       body: ListenableBuilder(

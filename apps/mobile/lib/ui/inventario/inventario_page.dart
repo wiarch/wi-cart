@@ -50,7 +50,7 @@ class _InventarioPageState extends State<InventarioPage> {
         ),
         actions: [
           const SyncBadge(),
-          AppMenuButton(onLogout: widget.onLogout, gearIcon: true),
+          AppMenuButton(onLogout: widget.onLogout),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,

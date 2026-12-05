@@ -13,6 +13,113 @@ import '../../services/backup_service.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/searchable_select.dart';
 
+/// Pick a backup file of [kind] (`txt`|`xls`|`json`|`wicart`) and restore it.
+Future<void> importBackupOfKind(BuildContext context, String kind) async {
+  String? path;
+  if (kind == 'wicart') {
+    final root = await getApplicationDocumentsDirectory();
+    final dir = Directory('${root.path}/backups');
+    final files = <File>[];
+    if (await dir.exists()) {
+      await for (final entity in dir.list()) {
+        if (entity is File &&
+            entity.path.toLowerCase().endsWith('.wicart')) {
+          files.add(entity);
+        }
+      }
+      files.sort(
+        (a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()),
+      );
+    }
+    if (!context.mounted) return;
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AppAlertDialog(
+        title: 'Respaldos wi-cart',
+        confirmLabel: 'Buscar archivo',
+        onCancel: () => Navigator.pop(ctx),
+        onConfirm: () => Navigator.pop(ctx, 'browse'),
+        child: SizedBox(
+          height: 240,
+          child: files.isEmpty
+              ? const Text('No hay respaldos wi-cart en el celular.')
+              : ListView(
+                  children: [
+                    for (final file in files)
+                      ListTile(
+                        title: Text(file.uri.pathSegments.last),
+                        onTap: () => Navigator.pop(ctx, file.path),
+                      ),
+                  ],
+                ),
+        ),
+      ),
+    );
+    if (picked == null || !context.mounted) return;
+    path = picked == 'browse' ? null : picked;
+  }
+  if (path == null) {
+    final groups = switch (kind) {
+      'txt' => const [
+          XTypeGroup(
+            label: 'Texto',
+            extensions: ['txt'],
+            mimeTypes: ['text/plain'],
+          ),
+        ],
+      'xls' => const [
+          XTypeGroup(
+            label: 'Excel',
+            extensions: ['xls', 'xlsx'],
+            mimeTypes: ['application/vnd.ms-excel'],
+          ),
+        ],
+      'json' => const [
+          XTypeGroup(
+            label: 'JSON',
+            extensions: ['json'],
+            mimeTypes: ['application/json'],
+          ),
+        ],
+      _ => const [
+          XTypeGroup(
+            label: 'wi-cart',
+            extensions: ['wicart', 'json'],
+            mimeTypes: ['application/json'],
+          ),
+        ],
+    };
+    final file = await openFile(acceptedTypeGroups: groups);
+    if (file == null || !context.mounted) return;
+    path = file.path;
+  }
+
+  final scope = AppScope.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final bytes = await File(path).readAsBytes();
+  if (!context.mounted) return;
+  try {
+    final int n;
+    if (kind == 'txt' || kind == 'xls') {
+      final lists = kind == 'txt'
+          ? await compute(decodeBackupText, bytes)
+          : await compute(decodeBackupExcel, bytes);
+      n = await BackupService(scope.repo).importPlain(lists);
+    } else {
+      final doc = await compute(decodeBackupJson, bytes);
+      n = await BackupService(scope.repo).restore(doc);
+    }
+    unawaited(scope.sync.syncNow());
+    messenger.showSnackBar(
+      SnackBar(content: Text('Importados $n registros')),
+    );
+  } catch (e) {
+    messenger.showSnackBar(
+      SnackBar(content: Text('No se pudo importar: $e')),
+    );
+  }
+}
+
 /// Export and restore form (used inside Configuración bottom sheet).
 class BackupSection extends StatefulWidget {
   const BackupSection({super.key, this.showHeading = true});
@@ -276,95 +383,9 @@ class _BackupSectionState extends State<BackupSection> {
       ),
     );
     if (kind == null || !mounted) return;
-
-    String? path;
-    if (kind == 'wicart') {
-      final files = await _localFiles('wicart');
-      if (!mounted) return;
-      final picked = await showDialog<String>(
-        context: context,
-        builder: (ctx) => AppAlertDialog(
-          title: 'Respaldos wi-cart',
-          confirmLabel: 'Buscar archivo',
-          onCancel: () => Navigator.pop(ctx),
-          onConfirm: () => Navigator.pop(ctx, 'browse'),
-          child: SizedBox(
-            height: 240,
-            child: files.isEmpty
-                ? const Text('No hay respaldos wi-cart en el celular.')
-                : ListView(
-                    children: [
-                      for (final file in files)
-                        ListTile(
-                          title: Text(file.uri.pathSegments.last),
-                          onTap: () => Navigator.pop(ctx, file.path),
-                        ),
-                    ],
-                  ),
-          ),
-        ),
-      );
-      if (picked == null || !mounted) return;
-      path = picked == 'browse' ? null : picked;
-    }
-    if (path == null) {
-      final groups = switch (kind) {
-        'txt' => const [
-            XTypeGroup(label: 'Texto', extensions: ['txt'], mimeTypes: ['text/plain']),
-          ],
-        'xls' => const [
-            XTypeGroup(
-              label: 'Excel',
-              extensions: ['xls', 'xlsx'],
-              mimeTypes: ['application/vnd.ms-excel'],
-            ),
-          ],
-        'json' => const [
-            XTypeGroup(
-              label: 'JSON',
-              extensions: ['json'],
-              mimeTypes: ['application/json'],
-            ),
-          ],
-        _ => const [
-            XTypeGroup(
-              label: 'wi-cart',
-              extensions: ['wicart', 'json'],
-              mimeTypes: ['application/json'],
-            ),
-          ],
-      };
-      final file = await openFile(acceptedTypeGroups: groups);
-      if (file == null || !mounted) return;
-      path = file.path;
-    }
-
-    final scope = AppScope.of(context);
-    final bytes = await File(path).readAsBytes();
-    if (!mounted) return;
     setState(() => _busy = true);
     try {
-      final int n;
-      if (kind == 'txt' || kind == 'xls') {
-        final lists = kind == 'txt'
-            ? await compute(decodeBackupText, bytes)
-            : await compute(decodeBackupExcel, bytes);
-        n = await BackupService(scope.repo).importPlain(lists);
-      } else {
-        final doc = await compute(decodeBackupJson, bytes);
-        n = await BackupService(scope.repo).restore(doc);
-      }
-      unawaited(scope.sync.syncNow());
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Respaldo restaurado ($n registros)')),
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo restaurar: $e')),
-        );
-      }
+      await importBackupOfKind(context, kind);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

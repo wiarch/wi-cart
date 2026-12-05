@@ -191,20 +191,9 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                     _NavRow(
-                      icon: Icons.content_paste_outlined,
-                      title: 'Importar lista',
-                      onTap: () => showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        useSafeArea: true,
-                        backgroundColor: AppTheme.card,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(24),
-                          ),
-                        ),
-                        builder: (_) => const ImportListSheet(),
-                      ),
+                      icon: Icons.file_download_outlined,
+                      title: 'Importar',
+                      onTap: () => _openImportSheet(context),
                     ),
                     const _CardDivider(indent: 56),
                     _NavRow(
@@ -265,6 +254,88 @@ class SettingsPage extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  void _openImportSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: AppTheme.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        Future<void> pick(String kind) async {
+          Navigator.pop(ctx);
+          if (kind == 'text') {
+            if (!context.mounted) return;
+            await showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              backgroundColor: AppTheme.card,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              builder: (_) => const ImportListSheet(),
+            );
+            return;
+          }
+          if (!context.mounted) return;
+          await importBackupOfKind(context, kind);
+        }
+
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Importar',
+                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  leading: const Icon(Icons.content_paste_outlined),
+                  title: const Text('Texto (SoftList)'),
+                  subtitle: const Text('Pegar lista copiada'),
+                  onTap: () => pick('text'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.table_chart_outlined),
+                  title: const Text('Excel'),
+                  subtitle: const Text('.xls / .xlsx'),
+                  onTap: () => pick('xls'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.data_object_outlined),
+                  title: const Text('JSON'),
+                  onTap: () => pick('json'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.archive_outlined),
+                  title: const Text('wi-cart'),
+                  subtitle: const Text('Archivo .wicart'),
+                  onTap: () => pick('wicart'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

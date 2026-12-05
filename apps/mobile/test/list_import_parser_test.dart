@@ -22,6 +22,30 @@ DETERGENTES
     expect(lines[1].unitAbbr, 'kg');
   });
 
+  test('treats first free-form line as list title, not product', () {
+    const raw = '''
+Euro / Productos de Limpieza
+
+
+ARTÍCULOS DE LIMPIEZA (LISTA GENERAL)
+- Esponjas Eterna tripack (1 un) - \$ 3.46
+- Pastilla para Tanque "Pato" - 4 Pack (1 un) - \$ 6.65
+Nota: 30kg
+''';
+    final parsed = parseListImport(raw);
+    expect(parsed.title, 'Euro / Productos de Limpieza');
+    expect(parsed.lines, hasLength(2));
+    expect(parsed.lines[0].name, 'Esponjas Eterna tripack');
+    expect(parsed.lines[0].category, 'ARTÍCULOS DE LIMPIEZA (LISTA GENERAL)');
+    expect(parsed.lines[0].price, closeTo(3.46, 0.001));
+    expect(parsed.lines[1].name, 'Pastilla para Tanque "Pato" - 4 Pack');
+    expect(parsed.lines[1].note, '30kg');
+    expect(
+      parsed.lines.any((l) => l.name == 'Euro / Productos de Limpieza'),
+      isFalse,
+    );
+  });
+
   test('guesses clean icon for cleaning headers', () {
     expect(CategoryStyle.guessIcon('DETERGENTES'), 'clean');
     expect(CategoryStyle.guessIcon('LAVAPLATOS'), 'clean');

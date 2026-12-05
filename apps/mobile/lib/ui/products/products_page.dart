@@ -168,7 +168,7 @@ class ProductsPageState extends State<ProductsPage>
         title: const Text('Productos'),
         actions: [
           const SyncBadge(),
-          AppMenuButton(onLogout: widget.onLogout, gearIcon: true),
+          AppMenuButton(onLogout: widget.onLogout),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,

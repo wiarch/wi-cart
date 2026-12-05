@@ -181,7 +181,7 @@ class _HistoryPageState extends State<HistoryPage> {
         ),
         actions: [
           const SyncBadge(),
-          AppMenuButton(onLogout: widget.onLogout, gearIcon: true),
+          AppMenuButton(onLogout: widget.onLogout),
         ],
       ),
       body: StreamBuilder<List<PurchaseHistory>>(

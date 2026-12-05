@@ -78,7 +78,7 @@ class _StoresPageState extends State<StoresPage> {
         actions: [
           const CalculatorButton(),
           const SyncBadge(),
-          AppMenuButton(onLogout: widget.onLogout, gearIcon: true),
+          AppMenuButton(onLogout: widget.onLogout),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,

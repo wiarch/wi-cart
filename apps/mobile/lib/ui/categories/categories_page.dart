@@ -179,7 +179,7 @@ class CategoriesPageState extends State<CategoriesPage>
         title: const Text('Categorías'),
         actions: [
           const SyncBadge(),
-          AppMenuButton(onLogout: widget.onLogout, gearIcon: true),
+          AppMenuButton(onLogout: widget.onLogout),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,

@@ -16,6 +16,14 @@ class ImportedLine {
   String? note;
 }
 
+class ParsedListImport {
+  const ParsedListImport({this.title, required this.lines});
+
+  /// SoftList list name (first plain line before categories/products).
+  final String? title;
+  final List<ImportedLine> lines;
+}
+
 // "Nombre (1.05 kg) - $ 1.50": nombre, cantidad, unidad y precio opcional.
 final _itemRe = RegExp(
   r'^(.+?)\s*\(\s*([\d.,]+)\s*([^\s()]+)\s*\)\s*(?:-\s*\$\s*([\d.,]+))?$',
@@ -34,11 +42,17 @@ final _footerRe = RegExp(
 String stripImportBullet(String raw) =>
     raw.replaceFirst(_bulletRe, '').trim();
 
-/// Parsea texto pegado. Encabezado = línea en mayúsculas sin precio ni cantidad.
+bool _isCategoryHeader(String line) =>
+    !line.contains(r'$') &&
+    line == line.toUpperCase() &&
+    _letterRe.hasMatch(line);
+
+/// Parsea texto pegado. Primera línea suelta = título de lista (no producto).
+/// Encabezado = línea en mayúsculas sin precio ni cantidad.
 /// Línea "Nota:" se asocia al producto anterior. Línea sin formato = producto qty 1.
-/// shortcut: "1,000.50" (miles con coma) mal leído; producto solo en mayúsculas se toma como encabezado.
-List<ImportedLine> parseListText(String text) {
+ParsedListImport parseListImport(String text) {
   final out = <ImportedLine>[];
+  String? title;
   String? category;
   for (final raw in text.split('\n')) {
     var line = raw.trim();
@@ -81,16 +95,23 @@ List<ImportedLine> parseListText(String text) {
       continue;
     }
 
-    if (!line.contains(r'$') &&
-        line == line.toUpperCase() &&
-        _letterRe.hasMatch(line)) {
+    if (_isCategoryHeader(line)) {
       category = line;
+      continue;
+    }
+
+    // First free-form line before any category/product = SoftList title.
+    if (title == null && category == null && out.isEmpty) {
+      title = line;
       continue;
     }
 
     out.add(ImportedLine(name: line, category: category));
   }
-  return out;
+  return ParsedListImport(title: title, lines: out);
 }
+
+/// Convenience: products only (tests / callers that ignore title).
+List<ImportedLine> parseListText(String text) => parseListImport(text).lines;
 
 double? _num(String s) => double.tryParse(s.replaceAll(',', '.'));

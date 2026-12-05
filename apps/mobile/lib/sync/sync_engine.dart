@@ -27,12 +27,19 @@ class SyncEngine {
   final OutboxWriter outbox;
 
   final _status = StreamController<SyncStatus>.broadcast();
+  SyncStatus _lastStatus = SyncStatus(online: true, pending: 0);
   StreamSubscription? _connSub;
   Timer? _retry;
   bool _running = false;
   String? _deviceId;
 
-  Stream<SyncStatus> get status$ => _status.stream;
+  /// Seeded stream: new listeners get the latest status immediately.
+  Stream<SyncStatus> get status$ async* {
+    yield _lastStatus;
+    yield* _status.stream;
+  }
+
+  SyncStatus get lastStatus => _lastStatus;
 
   Future<void> start() async {
     await api.restoreToken();
@@ -494,12 +501,13 @@ class SyncEngine {
     bool syncing = false,
     String? error,
   }) async {
-    _status.add(SyncStatus(
+    _lastStatus = SyncStatus(
       online: online,
       pending: pending,
       syncing: syncing,
       error: error,
-    ));
+    );
+    if (!_status.isClosed) _status.add(_lastStatus);
   }
 }
 

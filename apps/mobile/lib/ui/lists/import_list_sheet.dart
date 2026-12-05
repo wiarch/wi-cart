@@ -22,6 +22,7 @@ class _ImportListSheetState extends State<ImportListSheet> {
   final _storeName = TextEditingController();
   final _storeLocation = TextEditingController();
   List<ImportedLine>? _lines;
+  String? _listTitle;
   String? _storeChoice;
   String? _error;
   bool _busy = false;
@@ -37,10 +38,11 @@ class _ImportListSheetState extends State<ImportListSheet> {
   }
 
   void _analyze() {
-    final lines = parseListText(_text.text);
+    final parsed = parseListImport(_text.text);
     setState(() {
-      _error = lines.isEmpty ? 'No se encontraron productos.' : null;
-      _lines = lines.isEmpty ? null : lines;
+      _error = parsed.lines.isEmpty ? 'No se encontraron productos.' : null;
+      _lines = parsed.lines.isEmpty ? null : parsed.lines;
+      _listTitle = parsed.title;
     });
   }
 
@@ -71,8 +73,13 @@ class _ImportListSheetState extends State<ImportListSheet> {
       }
 
       final now = DateTime.now();
+      final stamp = '${now.day}/${now.month}/${now.year}';
+      final title = _listTitle?.trim();
+      final listName = (title != null && title.isNotEmpty)
+          ? '$title · $stamp'
+          : 'Importada $stamp';
       final list = await scope.repo.createList(
-        'Importada ${now.day}/${now.month}/${now.year}',
+        listName,
         storeId: storeId,
       );
 
@@ -198,14 +205,26 @@ class _ImportListSheetState extends State<ImportListSheet> {
             Row(
               children: [
                 TextButton(
-                  onPressed:
-                      _busy ? null : () => setState(() => _lines = null),
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                            _lines = null;
+                            _listTitle = null;
+                          }),
                   child: const Text('Editar texto'),
                 ),
                 const Spacer(),
                 Text('${lines.length} productos'),
               ],
             ),
+            if (_listTitle != null && _listTitle!.trim().isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Lista: ${_listTitle!.trim()}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.only(bottom: 12),

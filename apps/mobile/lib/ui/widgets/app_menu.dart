@@ -4,14 +4,11 @@ import '../../app_scope.dart';
 import '../settings/settings_page.dart';
 import '../theme/app_theme.dart';
 
-const _actionInk = Color(0xFF244B3C);
-
-/// Opens Configuración. Use [gearIcon] for a flat settings glyph (Stores header).
+/// Profile avatar opens Configuración.
 class AppMenuButton extends StatefulWidget {
-  const AppMenuButton({super.key, this.onLogout, this.gearIcon = false});
+  const AppMenuButton({super.key, this.onLogout});
 
   final VoidCallback? onLogout;
-  final bool gearIcon;
 
   @override
   State<AppMenuButton> createState() => _AppMenuButtonState();
@@ -24,9 +21,7 @@ class _AppMenuButtonState extends State<AppMenuButton> {
   @override
   void initState() {
     super.initState();
-    if (!widget.gearIcon) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _loadUser());
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadUser());
   }
 
   Future<void> _loadUser() async {
@@ -52,13 +47,6 @@ class _AppMenuButtonState extends State<AppMenuButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.gearIcon) {
-      return IconButton(
-        tooltip: 'Configuración',
-        onPressed: _open,
-        icon: const Icon(Icons.settings_outlined, color: _actionInk),
-      );
-    }
     return IconButton(
       tooltip: 'Configuración',
       onPressed: _open,
