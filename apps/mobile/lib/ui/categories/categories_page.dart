@@ -5,11 +5,14 @@ import 'package:flutter/services.dart';
 
 import '../../app_scope.dart';
 import '../../data/database.dart';
+import '../../utils/streams.dart';
 import '../theme/app_theme.dart';
 import '../widgets/category_style.dart';
 import '../widgets/search_field.dart';
 import '../widgets/soft_card.dart';
 import '../widgets/sync_badge.dart';
+
+const _deleteRed = Color(0xFFD32F2F);
 
 class CategoriesPage extends StatefulWidget {
   const CategoriesPage({super.key, this.onLogout, this.embedded = false});
@@ -28,7 +31,7 @@ class CategoriesPageState extends State<CategoriesPage>
   @override
   bool get wantKeepAlive => widget.embedded;
   // Cached: a new stream per build restarts StreamBuilder (spinner flicker).
-  Stream<List<Category>>? _stream;
+  Stream<(List<Category>, List<Product>)>? _stream;
   final _search = TextEditingController();
 
   @override
@@ -43,18 +46,23 @@ class CategoriesPageState extends State<CategoriesPage>
   Widget build(BuildContext context) {
     super.build(context);
     final repo = AppScope.of(context).repo;
-    _stream ??= repo.watchCategories();
-    final content = StreamBuilder<List<Category>>(
+    _stream ??= combineLatest2(
+      repo.watchCategories(),
+      repo.watchProducts(),
+      (List<Category> c, List<Product> p) => (c, p),
+    );
+    final content = StreamBuilder<(List<Category>, List<Product>)>(
       stream: _stream,
       builder: (context, snap) {
         final q = searchQuery(_search);
-        final rows = (snap.data ?? [])
+        final products = snap.data?.$2 ?? const <Product>[];
+        final rows = (snap.data?.$1 ?? [])
             .where((c) => matchesQuery(q, [c.name]))
             .toList();
         if (rows.isEmpty) {
           return Center(
             child: Text(
-              'Sin categorías',
+              'Sin categorías. Crea una.',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -67,21 +75,26 @@ class CategoriesPageState extends State<CategoriesPage>
           itemBuilder: (context, i) {
             final c = rows[i];
             final color = CategoryStyle.parseColor(c.color) ?? Colors.grey;
+            final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+            final count =
+                products.where((p) => p.categoryId == c.id).length;
+            final countLabel =
+                count == 1 ? '1 producto' : '$count productos';
             return SoftCard(
               onTap: () => _edit(context, category: c),
-              padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+              padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
               child: Row(
                 children: [
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(CategoryStyle.iconFor(c.icon), color: color),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,30 +102,58 @@ class CategoriesPageState extends State<CategoriesPage>
                         Text(
                           c.name,
                           style: const TextStyle(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             fontSize: 15,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        if (c.color != null)
-                          Text(
-                            c.color!,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
+                        const SizedBox(height: 2),
+                        Text(
+                          countLabel,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: muted),
+                        ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      final sync = AppScope.of(context).sync;
-                      await repo.deleteCategory(c.id);
-                      await sync.syncNow();
+                  PopupMenuButton<String>(
+                    icon: Icon(Icons.more_vert, color: muted),
+                    onSelected: (v) async {
+                      if (v == 'edit') {
+                        await _edit(context, category: c);
+                        return;
+                      }
+                      if (v == 'delete') {
+                        final sync = AppScope.of(context).sync;
+                        await repo.deleteCategory(c.id);
+                        await sync.syncNow();
+                      }
                     },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.edit_outlined),
+                          title: Text('Editar'),
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            Icons.delete_outline,
+                            color: _deleteRed,
+                          ),
+                          title: Text(
+                            'Eliminar',
+                            style: TextStyle(color: _deleteRed),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -137,8 +178,8 @@ class CategoriesPageState extends State<CategoriesPage>
       appBar: AppBar(
         title: const Text('Categorías'),
         actions: [
-          SyncBadge(),
-          AppMenuButton(onLogout: widget.onLogout),
+          const SyncBadge(),
+          AppMenuButton(onLogout: widget.onLogout, gearIcon: true),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,

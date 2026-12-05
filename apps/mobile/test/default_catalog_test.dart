@@ -1,11 +1,16 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wicart_mobile/data/database.dart';
 import 'package:wicart_mobile/data/outbox.dart';
 import 'package:wicart_mobile/data/repository.dart';
 
 void main() {
-  test('default units and categories stay out of the sync queue', () async {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('defaults: units only; products and categories start empty', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     final outbox = OutboxWriter(db);
     final repo = CartRepository(db, outbox);
@@ -15,10 +20,8 @@ void main() {
     await repo.ensureDefaults();
 
     expect(await repo.getUnits(), hasLength(CartRepository.defaultUnits.length));
-    expect(
-      await repo.getCategories(),
-      hasLength(CartRepository.defaultCategories.length),
-    );
+    expect(await repo.getCategories(), isEmpty);
+    expect(await repo.getProducts(), isEmpty);
     expect(await outbox.pendingCount(), 0);
   });
 

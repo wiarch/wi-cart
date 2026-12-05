@@ -4,6 +4,7 @@ import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../services/list_import_parser.dart';
 import '../theme/app_theme.dart';
+import '../widgets/category_style.dart';
 import '../widgets/searchable_select.dart';
 
 const _newStore = '_new';
@@ -89,8 +90,12 @@ class _ImportListSheetState extends State<ImportListSheet> {
         String? categoryId;
         final category = line.category;
         if (category != null) {
-          categoryId = categoryIds[category] ??=
-              (await scope.repo.upsertCategory(name: category)).id;
+          categoryId = categoryIds[category] ??= (await scope.repo.upsertCategory(
+            name: category,
+            icon: CategoryStyle.guessIcon(category),
+            color: CategoryStyle.guessColor(category),
+          ))
+              .id;
         }
         final unitId = line.unitAbbr == null ? null : unitIds[line.unitAbbr];
         final product = await scope.repo.findProductByName(line.name) ??

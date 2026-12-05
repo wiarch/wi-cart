@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -1377,99 +1376,22 @@ class CartRepository {
 
   Future<void> ensureDefaults() async {
     await ensureDefaultUnits();
-    await ensureDefaultCategories();
-    await ensureVeProductCatalog();
+    await _purgeBuiltInCatalogOnce();
     await _dropPendingCatalogSeeds();
   }
 
-  static const _veCatalogAsset = 'assets/catalog/productos-ve.json';
+  /// One-shot: drop old seeded catalog/default categories so users start empty.
+  static const _purgedSeedFlag = 'purged_builtin_catalog_v1';
   static const _veCatalogFlag = 've_catalog_seeded_v1';
 
-  /// Seeds Venezuelan supermarket products into local SQLite (no outbox).
-  Future<void> ensureVeProductCatalog() async {
+  Future<void> _purgeBuiltInCatalogOnce() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(_veCatalogFlag) == true) {
-      // Still fill gaps if user wiped products but kept prefs.
-      final count = await db
-          .customSelect('SELECT COUNT(*) AS c FROM products WHERE deleted_at IS NULL')
-          .getSingle();
-      final n = count.read<int>('c');
-      if (n >= 50) return;
-    }
-
-    late final Map<String, dynamic> doc;
-    try {
-      final raw = await rootBundle.loadString(_veCatalogAsset);
-      doc = jsonDecode(raw) as Map<String, dynamic>;
-    } catch (_) {
-      return;
-    }
-    final rows = doc['products'];
-    if (rows is! List || rows.isEmpty) return;
-
-    final cats = await getCategories();
-    String? catIdFor(String? label) {
-      final t = (label ?? '').toLowerCase();
-      String want = 'Comestibles';
-      if (t.contains('láct') || t.contains('lact')) want = 'Lácteos';
-      if (t.contains('limp') || t.contains('higien')) want = 'Limpieza';
-      if (t.contains('fruta') ||
-          t.contains('verdura') ||
-          t.contains('huevo') ||
-          t.contains('fresco')) {
-        want = 'Huevos, fruta y verdura';
-      }
-      return cats.where((c) => c.name == want).map((c) => c.id).firstOrNull;
-    }
-
-    final units = await (db.select(db.units)
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
-    final unitUn = units
-        .where((u) => u.abbreviation == 'un')
-        .map((u) => u.id)
-        .firstOrNull;
-
-    final now = _now;
-    for (final raw in rows) {
-      if (raw is! Map) continue;
-      final map = Map<String, dynamic>.from(raw);
-      final id = map['id']?.toString();
-      final name = map['nombre']?.toString().trim();
-      if (id == null || name == null || name.isEmpty) continue;
-      final brandRaw = map['marca']?.toString().trim();
-      final barcodeRaw = map['codigo_barras']?.toString().trim();
-      final imageRaw = map['imagen_url']?.toString().trim();
-      final brand = (brandRaw == null || brandRaw.isEmpty) ? null : brandRaw;
-      final barcode =
-          (barcodeRaw == null || barcodeRaw.isEmpty) ? null : barcodeRaw;
-      final image = (imageRaw == null || imageRaw.isEmpty) ? null : imageRaw;
-      final price = map['precio_usd'];
-      final double? basePrice = price is num
-          ? price.toDouble()
-          : double.tryParse(price?.toString() ?? '');
-      final existing = await (db.select(db.products)
-            ..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
-      if (existing != null && existing.deletedAt == null) continue;
-      await db.into(db.products).insertOnConflictUpdate(ProductsCompanion(
-            id: Value(id),
-            name: Value(name),
-            description: Value(map['categoria']?.toString()),
-            brand: Value(brand),
-            barcode: Value(barcode),
-            categoryId: Value(catIdFor(map['categoria']?.toString())),
-            unitId: Value(unitUn),
-            basePrice: Value(basePrice),
-            imagePath: Value(image),
-            imagePending: const Value(false),
-            clientUpdatedAt: Value(now),
-            updatedAt: Value(now),
-            createdAt: Value(existing?.createdAt ?? now),
-            deletedAt: const Value(null),
-          ));
-    }
-    await prefs.setBool(_veCatalogFlag, true);
+    if (prefs.getBool(_purgedSeedFlag) == true) return;
+    // Local-only wipe (no outbox): seed never synced; user data after this uses normal sync.
+    await db.delete(db.products).go();
+    await db.delete(db.categories).go();
+    await prefs.setBool(_purgedSeedFlag, true);
+    await prefs.remove(_veCatalogFlag);
   }
 
   Future<void> ensureDefaultUnits() async {
@@ -1489,16 +1411,6 @@ class CartRepository {
             updatedAt: now,
             createdAt: now,
           ));
-    }
-  }
-
-  Future<void> ensureDefaultCategories() async {
-    final existing = await (db.select(db.categories)
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
-    if (existing.isNotEmpty) return;
-    for (final c in defaultCategories) {
-      await upsertCategory(name: c.$1, icon: c.$2, color: c.$3, queue: false);
     }
   }
 
@@ -1568,6 +1480,7 @@ class CartRepository {
     if (prev != null && newUserId != null && prev != newUserId) {
       await db.wipeAllUserData();
       await prefs.remove(_veCatalogFlag);
+      await prefs.remove(_purgedSeedFlag);
     }
     if (newUserId != null) {
       await prefs.setString('local_user_id', newUserId);
@@ -1575,6 +1488,7 @@ class CartRepository {
       await prefs.remove('local_user_id');
       await db.wipeAllUserData();
       await prefs.remove(_veCatalogFlag);
+      await prefs.remove(_purgedSeedFlag);
     }
   }
 }

@@ -79,6 +79,128 @@ class CategoryStyle {
     return icons[key] ?? Icons.category_outlined;
   }
 
+  /// Best-effort icon key from a category title (import / SoftList headers).
+  static String guessIcon(String name) {
+    final t = name.toLowerCase();
+    bool has(String a) => t.contains(a);
+    if (has('limp') ||
+        has('deterg') ||
+        has('lavaplat') ||
+        has('desinf') ||
+        has('cloro') ||
+        has('jabón') ||
+        has('jabon') ||
+        has('suavizan') ||
+        has('desengrasa') ||
+        has('esponja') ||
+        has('guante')) {
+      return 'clean';
+    }
+    if (has('papel') ||
+        has('servillet') ||
+        has('toall') ||
+        has('aluminio') ||
+        has('ziploc') ||
+        has('bolsa')) {
+      return 'home';
+    }
+    if (has('láct') ||
+        has('lact') ||
+        has('leche') ||
+        has('yogurt') ||
+        has('queso') ||
+        has('mantequill')) {
+      return 'dairy';
+    }
+    if (has('carne') ||
+        has('pollo') ||
+        has('res') ||
+        has('cerdo') ||
+        has('embutid')) {
+      return 'meat';
+    }
+    if (has('fruta') ||
+        has('verdura') ||
+        has('hortal') ||
+        has('vegetal') ||
+        has('huevo')) {
+      return 'fruit';
+    }
+    if (has('pesc') || has('marisc') || has('atún') || has('atun')) {
+      return 'fish';
+    }
+    if (has('pan') || has('panader') || has('galleta') || has('harina')) {
+      return 'bakery';
+    }
+    if (has('bebida') ||
+        has('jugo') ||
+        has('refresco') ||
+        has('agua') ||
+        has('café') ||
+        has('cafe') ||
+        has('vino') ||
+        has('cerveza')) {
+      return 'drinks';
+    }
+    if (has('congel') || has('hielo')) return 'frozen';
+    if (has('snack') || has('dulce') || has('chiche') || has('golos')) {
+      return 'snack';
+    }
+    if (has('bebé') || has('bebe') || has('pañal') || has('panal')) {
+      return 'baby';
+    }
+    if (has('mascot') || has('perro') || has('gato')) return 'pets';
+    if (has('farmac') || has('salud') || has('medic')) return 'health';
+    if (has('belleza') || has('cuidado') || has('higiene personal')) {
+      return 'beauty';
+    }
+    if (has('comestib') || has('abarro') || has('despensa') || has('granos')) {
+      return 'grocery';
+    }
+    if (has('eco') || has('orgán') || has('organ')) return 'eco';
+    return 'category';
+  }
+
+  /// Matching accent color for [guessIcon].
+  static String guessColor(String name) {
+    switch (guessIcon(name)) {
+      case 'clean':
+        return '#6A1B9A';
+      case 'home':
+        return '#455A64';
+      case 'dairy':
+        return '#1565C0';
+      case 'meat':
+        return '#C62828';
+      case 'fruit':
+        return '#2E7D32';
+      case 'fish':
+        return '#0277BD';
+      case 'bakery':
+        return '#EF6C00';
+      case 'drinks':
+        return '#00838F';
+      case 'frozen':
+        return '#0277BD';
+      case 'snack':
+        return '#F9A825';
+      case 'baby':
+        return '#AD1457';
+      case 'pets':
+        return '#5D4037';
+      case 'health':
+        return '#00695C';
+      case 'beauty':
+        return '#AD1457';
+      case 'grocery':
+        return '#F9A825';
+      case 'eco':
+        return '#2E7D32';
+      default:
+        return '#455A64';
+    }
+  }
+
   static Color? parseColor(String? hex) {
     if (hex == null || hex.isEmpty) return null;
     var v = hex.replaceAll('#', '').trim();

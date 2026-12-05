@@ -25,7 +25,7 @@ class CalculatorButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: 'Convertidor Bs / \$',
-      icon: const Icon(Icons.currency_exchange),
+      icon: const Icon(Icons.currency_exchange, color: Color(0xFF244B3C)),
       onPressed: () => showCalculatorSheet(context),
     );
   }

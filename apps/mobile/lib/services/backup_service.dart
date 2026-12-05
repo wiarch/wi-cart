@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
 import '../data/database.dart';
 import '../data/outbox.dart';
@@ -8,6 +9,7 @@ import '../data/repository.dart';
 
 const backupFormat = 'wicart-backup';
 const backupVersion = 1;
+const _uuid = Uuid();
 
 /// Pretty JSON bytes. Runs in a background isolate via [compute].
 Uint8List encodeBackupJson(Map<String, dynamic> doc) {
@@ -25,6 +27,115 @@ Map<String, dynamic> decodeBackupJson(Uint8List bytes) {
   return Map<String, dynamic>.from(
     decoded.map((key, value) => MapEntry(key.toString(), value)),
   );
+}
+
+/// Fresh UUIDs so a shared .wicart does not collide with the sender's rows.
+Map<String, dynamic> remapBackupIds(Map<String, dynamic> doc) {
+  String nid(Map<String, String> map, Object? old) {
+    final key = old?.toString();
+    if (key == null || key.isEmpty) return _uuid.v4();
+    return map.putIfAbsent(key, _uuid.v4);
+  }
+
+  final stores = <String, String>{};
+  final categories = <String, String>{};
+  final units = <String, String>{};
+  final products = <String, String>{};
+  final lists = <String, String>{};
+  final items = <String, String>{};
+  final histories = <String, String>{};
+  final historyItems = <String, String>{};
+  final movements = <String, String>{};
+
+  List<Map<String, dynamic>> rows(String key) {
+    final raw = doc[key];
+    if (raw is! List) return const [];
+    return [
+      for (final row in raw)
+        if (row is Map) Map<String, dynamic>.from(row),
+    ];
+  }
+
+  final out = Map<String, dynamic>.from(doc);
+  out['stores'] = [
+    for (final r in rows('stores'))
+      {
+        ...r,
+        'id': nid(stores, r['id']),
+      },
+  ];
+  out['categories'] = [
+    for (final r in rows('categories'))
+      {
+        ...r,
+        'id': nid(categories, r['id']),
+      },
+  ];
+  out['units'] = [
+    for (final r in rows('units'))
+      {
+        ...r,
+        'id': nid(units, r['id']),
+      },
+  ];
+  out['products'] = [
+    for (final r in rows('products'))
+      {
+        ...r,
+        'id': nid(products, r['id']),
+        'category_id': r['category_id'] == null
+            ? null
+            : nid(categories, r['category_id']),
+        'unit_id': r['unit_id'] == null ? null : nid(units, r['unit_id']),
+      },
+  ];
+  out['shopping_lists'] = [
+    for (final r in rows('shopping_lists'))
+      {
+        ...r,
+        'id': nid(lists, r['id']),
+        'store_id': r['store_id'] == null ? null : nid(stores, r['store_id']),
+      },
+  ];
+  out['list_items'] = [
+    for (final r in rows('list_items'))
+      {
+        ...r,
+        'id': nid(items, r['id']),
+        'shopping_list_id': nid(lists, r['shopping_list_id']),
+        'product_id':
+            r['product_id'] == null ? null : nid(products, r['product_id']),
+        'unit_id': r['unit_id'] == null ? null : nid(units, r['unit_id']),
+      },
+  ];
+  out['purchase_histories'] = [
+    for (final r in rows('purchase_histories'))
+      {
+        ...r,
+        'id': nid(histories, r['id']),
+        'shopping_list_id': r['shopping_list_id'] == null
+            ? null
+            : nid(lists, r['shopping_list_id']),
+      },
+  ];
+  out['purchase_history_items'] = [
+    for (final r in rows('purchase_history_items'))
+      {
+        ...r,
+        'id': nid(historyItems, r['id']),
+        'purchase_history_id': nid(histories, r['purchase_history_id']),
+        'product_id':
+            r['product_id'] == null ? null : nid(products, r['product_id']),
+      },
+  ];
+  out['budget_movements'] = [
+    for (final r in rows('budget_movements'))
+      {
+        ...r,
+        'id': nid(movements, r['id']),
+      },
+  ];
+  return out;
 }
 
 /// Plain-text dump of the lists in [doc].

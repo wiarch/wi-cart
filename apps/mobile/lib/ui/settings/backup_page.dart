@@ -13,9 +13,12 @@ import '../../services/backup_service.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/searchable_select.dart';
 
-/// Export and restore, embedded in Configuración.
+/// Export and restore form (used inside Configuración bottom sheet).
 class BackupSection extends StatefulWidget {
-  const BackupSection({super.key});
+  const BackupSection({super.key, this.showHeading = true});
+
+  /// When false, skip the "Respaldo" title (sheet already has one).
+  final bool showHeading;
 
   @override
   State<BackupSection> createState() => _BackupSectionState();
@@ -372,13 +375,14 @@ class _BackupSectionState extends State<BackupSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Respaldo', style: Theme.of(context).textTheme.titleMedium),
+        if (widget.showHeading)
+          Text('Respaldo', style: Theme.of(context).textTheme.titleMedium),
         if (_busy)
           const Padding(
             padding: EdgeInsets.only(top: 12),
             child: LinearProgressIndicator(),
           ),
-        const SizedBox(height: 8),
+        SizedBox(height: widget.showHeading ? 8 : 0),
         Text(
           'Elige qué incluir. Puedes combinar las opciones.',
           style: Theme.of(context).textTheme.bodySmall,

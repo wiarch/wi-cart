@@ -4,18 +4,18 @@ import '../../app_scope.dart';
 import '../../data/database.dart';
 import '../../utils/spend_math.dart';
 import '../../utils/streams.dart';
-import '../widgets/app_menu.dart';
+import '../lists/share_list_dialog.dart';
 import '../theme/app_theme.dart';
 import '../widgets/add_fab.dart';
+import '../widgets/app_menu.dart';
 import '../widgets/calculator_sheet.dart';
 import '../widgets/category_style.dart';
 import '../widgets/confirm_dialog.dart';
-import '../widgets/soft_card.dart';
-import '../widgets/sync_badge.dart';
 import '../widgets/money_text.dart';
 import '../widgets/search_field.dart';
+import '../widgets/soft_card.dart';
+import '../widgets/sync_badge.dart';
 import '../widgets/total_banner.dart';
-import '../lists/share_list_dialog.dart';
 import 'store_dialogs.dart';
 import 'store_lists_page.dart';
 
@@ -26,6 +26,9 @@ typedef _Data = (
   List<Category>,
   List<Store>,
 );
+
+const _actionInk = Color(0xFF244B3C);
+const _iconWell = Color(0x1A244B3C);
 
 /// Root of the "Listas" flow: stores → lists → products.
 class StoresPage extends StatefulWidget {
@@ -69,12 +72,13 @@ class _StoresPageState extends State<StoresPage> {
     final scope = AppScope.of(context);
     _stream ??= _makeStream(scope);
     return Scaffold(
+      backgroundColor: AppTheme.mint,
       appBar: AppBar(
         title: const Text('Tiendas'),
         actions: [
           const CalculatorButton(),
           const SyncBadge(),
-          AppMenuButton(onLogout: widget.onLogout),
+          AppMenuButton(onLogout: widget.onLogout, gearIcon: true),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
@@ -139,18 +143,29 @@ class _StoresPageState extends State<StoresPage> {
         .where((l) => l.storeId == null || !storeIds.contains(l.storeId))
         .toList();
     final hasNoStore = noStoreLists.isNotEmpty;
+    final visibleStores = stores
+        .where((s) => matchesQuery(q, [s.name, s.location, s.notes]))
+        .toList();
+    final showOrphan = hasNoStore &&
+        matchesQuery(q, ['sin tienda', ...noStoreLists.map((l) => l.name)]);
+    final storeCount = visibleStores.length + (showOrphan ? 1 : 0);
 
     if (stores.isEmpty && !hasNoStore) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Text(
-            'Crea una tienda para empezar',
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 88),
+        children: [
+          TotalBanner(title: 'Total general', total: all.$1, cart: all.$2),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
+            child: Text(
+              'Crea una tienda para empezar',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
             ),
           ),
-        ),
+        ],
       );
     }
 
@@ -158,17 +173,34 @@ class _StoresPageState extends State<StoresPage> {
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 88),
       children: [
         TotalBanner(title: 'Total general', total: all.$1, cart: all.$2),
-        for (final s in stores.where(
-          (s) => matchesQuery(q, [s.name, s.location, s.notes]),
-        ))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+          child: Row(
+            children: [
+              Text(
+                'Mis tiendas',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                storeCount == 1 ? '1 tienda' : '$storeCount tiendas',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        for (final s in visibleStores)
           _storeCard(
             context,
             store: s,
             lists: lists.where((l) => l.storeId == s.id).toList(),
             itemsByList: itemsByList,
           ),
-        if (hasNoStore &&
-            matchesQuery(q, ['sin tienda', ...noStoreLists.map((l) => l.name)]))
+        if (showOrphan)
           _storeCard(
             context,
             store: null,
@@ -218,32 +250,35 @@ class _StoresPageState extends State<StoresPage> {
     required Map<String, List<ListItem>> itemsByList,
   }) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final rates = AppScope.of(context).rates;
     final ownItems = [for (final l in lists) ...?itemsByList[l.id]];
     final totals = listTotals(ownItems);
-    final showTotal = AppScope.of(context).rates.showListGrandTotal;
+    final cart = totals.$2;
     final name = store?.name ?? 'Sin tienda';
+    final n = lists.length;
+    final listsLabel = n == 1 ? '1 lista' : '$n listas';
 
     return SoftCard(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => StoreListsPage(store: store)),
       ),
-      padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+      padding: const EdgeInsets.fromLTRB(14, 14, 4, 14),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppTheme.sage.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(14),
+              color: _iconWell,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               CategoryStyle.iconFor(store?.icon),
-              color: AppTheme.sage,
+              color: _actionInk,
+              size: 22,
             ),
           ),
           const SizedBox(width: 12),
@@ -254,38 +289,45 @@ class _StoresPageState extends State<StoresPage> {
                 Text(
                   name,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     fontSize: 16,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                if (store?.location != null && store!.location!.isNotEmpty)
-                  Text(store.location!, style: muted),
-                Text('${lists.length} listas', style: muted),
-                const SizedBox(height: 6),
+                const SizedBox(height: 2),
                 Text(
-                  'Carrito',
-                  style: theme.textTheme.labelSmall,
+                  '$listsLabel • Carrito',
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                MoneyText(
-                  totals.$2,
-                  compact: true,
-                  style: theme.textTheme.labelMedium,
-                ),
-                if (showTotal) ...[
-                  const SizedBox(height: 4),
-                  Text('Total', style: theme.textTheme.labelSmall),
-                  MoneyText(
-                    totals.$1,
-                    compact: true,
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ],
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                formatUsd(cart),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                rates.toBs(cart) != null
+                    ? formatBs(rates.toBs(cart)!)
+                    : '— Bs',
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            ],
+          ),
           if (store != null)
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert),
+              icon: Icon(Icons.more_vert, color: muted),
               onSelected: (v) => _storeMenu(context, store, v),
               itemBuilder: (_) => const [
                 PopupMenuItem(
@@ -323,7 +365,10 @@ class _StoresPageState extends State<StoresPage> {
               ],
             )
           else
-            const Icon(Icons.chevron_right),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Icon(Icons.chevron_right, color: muted),
+            ),
         ],
       ),
     );

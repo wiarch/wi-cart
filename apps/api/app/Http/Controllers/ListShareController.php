@@ -15,10 +15,10 @@ class ListShareController extends Controller
     public function store(Request $request, string $listId): JsonResponse
     {
         $data = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:32'],
+            'email' => ['required', 'email', 'max:255'],
         ]);
 
-        $list = $this->share->share($request->user(), $listId, $data['username']);
+        $list = $this->share->share($request->user(), $listId, $data['email']);
 
         return response()->json([
             'ok' => true,
@@ -29,10 +29,10 @@ class ListShareController extends Controller
     public function shareStore(Request $request, string $storeId): JsonResponse
     {
         $data = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:32'],
+            'email' => ['required', 'email', 'max:255'],
         ]);
 
-        $store = $this->share->shareStore($request->user(), $storeId, $data['username']);
+        $store = $this->share->shareStore($request->user(), $storeId, $data['email']);
 
         return response()->json([
             'ok' => true,

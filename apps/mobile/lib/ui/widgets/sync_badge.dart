@@ -5,11 +5,10 @@ import '../../data/database.dart';
 import '../../sync/sync_engine.dart';
 import 'sync_queue_sheet.dart';
 
-const _onlineColor = Color(0xFF43A047);
+const _actionInk = Color(0xFF244B3C);
 const _offlineColor = Color(0xFFE53935);
 
-/// Cloud status icon. Green when online, red ring when offline.
-/// Count badge only while there is something pending.
+/// Cloud status icon (dark-green stroke). Red count badge while pending.
 /// Tap: sync now. Long press: queue details.
 class SyncBadge extends StatefulWidget {
   const SyncBadge({super.key});
@@ -38,39 +37,22 @@ class _SyncBadgeState extends State<SyncBadge> {
           stream: _pending,
           builder: (context, pendingSnap) {
             final pending = pendingSnap.data?.length ?? s?.pending ?? 0;
-            final icon = syncing
-                ? const Icon(Icons.sync, color: _onlineColor)
-                : Icon(
-                    Icons.cloud_done_outlined,
-                    color: online ? _onlineColor : null,
-                  );
+            final icon = Icon(
+              syncing ? Icons.sync : Icons.cloud_outlined,
+              color: online ? _actionInk : _offlineColor,
+            );
             return Tooltip(
               message: online
                   ? (syncing ? 'Sincronizando…' : 'Sincronizado')
                   : 'Sin conexión',
-              child: InkResponse(
-                radius: 24,
-                onTap: () => sync.syncNow(),
+              child: IconButton(
+                onPressed: () => sync.syncNow(),
                 onLongPress: () => showSyncQueueSheet(context),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Badge(
-                    isLabelVisible: pending > 0,
-                    label: Text('$pending'),
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: online
-                          ? null
-                          : BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: _offlineColor,
-                                width: 2,
-                              ),
-                            ),
-                      child: icon,
-                    ),
-                  ),
+                icon: Badge(
+                  isLabelVisible: pending > 0,
+                  backgroundColor: const Color(0xFFE53935),
+                  label: Text('$pending'),
+                  child: icon,
                 ),
               ),
             );

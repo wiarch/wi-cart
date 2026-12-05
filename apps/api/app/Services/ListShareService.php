@@ -20,20 +20,9 @@ class ListShareService
      * onto another account. New ids, so the sender's sync stays untouched.
      * shortcut: each share inserts fresh copies, no match by name.
      */
-    public function share(User $from, string $listId, string $username): ShoppingList
+    public function share(User $from, string $listId, string $email): ShoppingList
     {
-        $username = Str::lower(ltrim(trim($username), '@'));
-        $to = User::query()->whereRaw('lower(username) = ?', [$username])->first();
-        if ($to === null) {
-            throw ValidationException::withMessages([
-                'username' => ['No hay un usuario con ese nombre.'],
-            ]);
-        }
-        if ($to->id === $from->id) {
-            throw ValidationException::withMessages([
-                'username' => ['No puedes compartir la lista contigo.'],
-            ]);
-        }
+        $to = $this->resolveRecipient($from, $email);
 
         $list = ShoppingList::query()
             ->where('user_id', $from->id)
@@ -95,20 +84,9 @@ class ListShareService
     }
 
     /** Copy the store and every list that belongs to it. */
-    public function shareStore(User $from, string $storeId, string $username): Store
+    public function shareStore(User $from, string $storeId, string $email): Store
     {
-        $username = Str::lower(ltrim(trim($username), '@'));
-        $to = User::query()->whereRaw('lower(username) = ?', [$username])->first();
-        if ($to === null) {
-            throw ValidationException::withMessages([
-                'username' => ['No hay un usuario con ese nombre.'],
-            ]);
-        }
-        if ($to->id === $from->id) {
-            throw ValidationException::withMessages([
-                'username' => ['No puedes compartir la tienda contigo.'],
-            ]);
-        }
+        $to = $this->resolveRecipient($from, $email);
 
         $store = Store::query()->where('user_id', $from->id)->whereKey($storeId)->first();
         if ($store === null) {
@@ -280,5 +258,23 @@ class ListShareService
             'client_updated_at' => $now,
         ]);
         $unitIds[$unitId] = $id;
+    }
+
+    private function resolveRecipient(User $from, string $email): User
+    {
+        $email = Str::lower(trim($email));
+        $to = User::query()->whereRaw('lower(email) = ?', [$email])->first();
+        if ($to === null) {
+            throw ValidationException::withMessages([
+                'email' => ['No hay una cuenta con ese correo.'],
+            ]);
+        }
+        if ($to->id === $from->id) {
+            throw ValidationException::withMessages([
+                'email' => ['No puedes compartir contigo mismo.'],
+            ]);
+        }
+
+        return $to;
     }
 }

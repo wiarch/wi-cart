@@ -23,7 +23,7 @@ class _HomeShellState extends State<HomeShell> {
       StoresPage(onLogout: widget.onLogout),
       InventarioPage(onLogout: widget.onLogout),
       BudgetPage(onLogout: widget.onLogout),
-      const HistoryPage(),
+      HistoryPage(onLogout: widget.onLogout),
     ];
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),

@@ -16,10 +16,16 @@ class ListShareTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_share_copies_list_to_username(): void
+    public function test_share_copies_list_to_email(): void
     {
-        $owner = User::factory()->create(['username' => 'ana']);
-        $other = User::factory()->create(['username' => 'luis']);
+        $owner = User::factory()->create([
+            'username' => 'ana',
+            'email' => 'ana@example.com',
+        ]);
+        $other = User::factory()->create([
+            'username' => 'luis',
+            'email' => 'luis@example.com',
+        ]);
         $token = $owner->createToken('test')->plainTextToken;
         $now = now();
 
@@ -73,7 +79,7 @@ class ListShareTest extends TestCase
         ]);
 
         $res = $this->withToken($token)->postJson("/api/lists/{$list->id}/share", [
-            'username' => '@Luis',
+            'email' => 'Luis@Example.com',
         ]);
 
         $res->assertOk()->assertJsonPath('list_name', 'Compra');
@@ -88,9 +94,12 @@ class ListShareTest extends TestCase
         $this->assertSame('dddddddd-dddd-4ddd-8ddd-dddddddddddd', $product->fresh()->id);
     }
 
-    public function test_unknown_username_is_rejected(): void
+    public function test_unknown_email_is_rejected(): void
     {
-        $owner = User::factory()->create(['username' => 'ana']);
+        $owner = User::factory()->create([
+            'username' => 'ana',
+            'email' => 'ana@example.com',
+        ]);
         $token = $owner->createToken('test')->plainTextToken;
         $list = ShoppingList::create([
             'id' => 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
@@ -101,7 +110,7 @@ class ListShareTest extends TestCase
         ]);
 
         $this->withToken($token)->postJson("/api/lists/{$list->id}/share", [
-            'username' => 'nadie',
+            'email' => 'nadie@example.com',
         ])->assertStatus(422);
     }
 }
