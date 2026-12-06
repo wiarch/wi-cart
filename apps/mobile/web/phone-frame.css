@@ -1,0 +1,42 @@
+/* Mobile-first phone frame — desktop chrome only (>= 768px).
+   Flutter [WebPhoneFrame] owns layout; this styles html/body + HTML modals. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
+  background: #daf1de;
+}
+
+/* Default mobile: full-bleed, no frame chrome. */
+body {
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  html,
+  body {
+    background: radial-gradient(circle at top, #132a1f 0%, #060e0a 100%);
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Install / HTML overlays stay inside the phone column. */
+  .wc-modal-backdrop {
+    left: 50% !important;
+    right: auto !important;
+    width: 100% !important;
+    max-width: 430px !important;
+    height: 92vh !important;
+    max-height: 900px !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    border-radius: 32px;
+    overflow: hidden;
+    padding: 16px !important;
+  }
+}

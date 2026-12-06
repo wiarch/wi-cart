@@ -14,11 +14,13 @@ import 'sync/sync_engine.dart';
 import 'ui/auth/login_page.dart';
 import 'ui/home_shell.dart';
 import 'ui/theme/app_theme.dart';
+import 'ui/widgets/web_phone_frame.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Paint immediately — heavy init (Drift/wasm, sync) must not block first frame.
-  runApp(const _BootApp());
+  // WebPhoneFrame wraps the whole tree so desktop overlays stay in the phone shell.
+  runApp(const WebPhoneFrame(child: _BootApp()));
 }
 
 class _BootApp extends StatefulWidget {
