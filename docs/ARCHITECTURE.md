@@ -1,64 +1,135 @@
-# System Architecture
+# wi-cart architecture
 
-## Repository layout
+## Stack
 
-- `apps/mobile`: Flutter client for mobile, desktop and web targets.
-- `apps/api`: Laravel 12 API (PHP 8.3+) using Sanctum and MySQL in production.
-- `apps/dev-api`: lightweight Express API used by the development launcher.
-- `docs`: product, deployment and synchronization contracts.
+| Layer | Tech | Path |
+|-------|------|------|
+| API (VPS) | Laravel 11 + Sanctum + MySQL | `apps/api` |
+| Client | Flutter (móvil + web) + Drift/SQLite + outbox | `apps/mobile` |
+| Dev API | Express JSON store | `apps/dev-api` |
 
-## Client architecture
+Offline-first: SQLite is the UI source of truth. Server is the multi-device backup/merge plane.
 
-The Flutter application uses Drift over SQLite for local persistence. UI reads local state; repositories write locally and enqueue mutations in the outbox. The synchronization engine coordinates push/pull with the API and connectivity detection.
+## UI (Material 3)
 
-Relevant modules include:
-- `lib/data/`: database, tables, repositories and outbox.
-- `lib/sync/`: synchronization engine.
-- `lib/services/`: API client, exchange rates, backups and import parsing.
-- `lib/ui/`: authentication, lists, products, stores, history, budgets and settings.
+- Theme: [`apps/mobile/lib/ui/theme/app_theme.dart`](../apps/mobile/lib/ui/theme/app_theme.dart) — bg `#F8F9FA`, cards radius 16, inputs `filled`.
+- List detail: `BottomAppBar` + `CircularNotchedRectangle` + FAB `centerDocked` (Lista izq / Carrito der, sin solape).
+- Category headers: icon + color + **Total Lista** / **Total Carrito**.
 
-Do not bypass repository/outbox conventions for synchronized entities.
+## Domain ERD
 
-## Backend architecture
+```mermaid
+erDiagram
+  users ||--o{ categories : owns
+  users ||--o{ units : owns
+  users ||--o{ products : owns
+  users ||--o{ shopping_lists : owns
+  users ||--o{ purchase_histories : owns
+  categories ||--o{ products : groups
+  units ||--o{ products : measures
+  shopping_lists ||--o{ list_items : contains
+  products ||--o{ list_items : refs
+  shopping_lists ||--o| purchase_histories : finalizes
+  purchase_histories ||--o{ purchase_history_items : lines
+```
 
-Laravel exposes authenticated API routes using Sanctum. Domain entities are scoped by `user_id`; synchronization applies mutations and returns deltas. Services should own business rules and controllers should remain thin.
+### Sync columns (every entity)
 
-Current backend dependencies include Laravel 12, Sanctum 4 and PHP 8.3+. Production deployment documentation targets MySQL 8+ and Nginx/PHP-FPM.
+`id` (UUID client-generated), `user_id`, `device_id`, `client_updated_at`, `created_at`, `updated_at`, `deleted_at` (soft delete).
 
-## Development API
+### Domain fields
 
-The Express service in `apps/dev-api` is a development helper. It is not a replacement for the production Laravel API and must not be treated as production-grade authentication or persistence without a separate security review.
+| Entity | Fields |
+|--------|--------|
+| categories | name, icon, color |
+| units | name, abbreviation (`un`,`kg`,`g`,`lts`,`ml`,`paquete`) |
+| products | name, description, category_id, unit_id, base_price, image_path, image_pending |
+| shopping_lists | name, status (`active`/`completed`), notes, store_location |
+| list_items | shopping_list_id, product_id, unit_id, unit_abbr, name, qty_planned, qty_bought, unit_price, status (`pending`/`in_cart`) |
+| purchase_histories | shopping_list_id, store_location, purchased_at, total |
+| purchase_history_items | purchase_history_id, product_id, name, unit_abbr, quantity, unit_price, line_total |
 
-## Data ownership and sharing
+## Schema reference
 
-Personal records are account-scoped. Existing share endpoints copy lists/stores and related records to a recipient account using new identifiers. This is a one-time copy, not shared ownership.
+### Server (MySQL) — `apps/api/database/migrations/2026_11_04_000010_create_sync_entities_tables.php`
 
-The target household model requires explicit workspace membership and authorization. Before implementation, design:
-- household/workspace identity and ownership;
-- membership and invitation lifecycle;
-- role/permission matrix;
-- ownership of lists and related records;
-- sync scoping for both personal and household data;
-- conflict, offline and revocation behavior.
+Every synced table: `id` UUID PK, `user_id`, `device_id`, `client_updated_at`, `created_at`, `updated_at`, `deleted_at`.
 
-Never expose a record solely because its identifier is known.
+| Table | Domain columns |
+|-------|----------------|
+| categories | name, icon, color |
+| units | name, abbreviation |
+| products | name, description, category_id, unit_id, base_price, image_path, image_pending |
+| shopping_lists | name, status, notes, store_location |
+| list_items | shopping_list_id, product_id, unit_id, unit_abbr, name, qty_planned, qty_bought, unit_price, status |
+| purchase_histories | shopping_list_id, store_location, purchased_at, total |
+| purchase_history_items | purchase_history_id, product_id, name, unit_abbr, quantity, unit_price, line_total |
 
-## Synchronization model
+### Local (Drift/SQLite) — `apps/mobile/lib/data/tables.dart`
 
-- Local SQLite is the client source of truth.
-- Mutations are queued in an outbox.
-- API applies mutations and returns remote changes.
-- Current conflict policy is Last-Write-Wins using `client_updated_at`.
-- Soft deletes use tombstones.
-- User switch/logout clears account-scoped local storage.
+Mirrors server entities (no `user_id` on rows; scoped by logged-in session wipe).
 
-See [sync-contract.md](sync-contract.md) and [sync-engine.md](sync-engine.md).
+**Local-only tables/columns (never pushed as entity payloads):**
 
-## Security boundaries
+| Name | Purpose |
+|------|---------|
+| `products.local_image_path` | On-device photo path before/after upload |
+| `sync_outbox` | Pending mutations: entity, id, op, payload_json, client_updated_at, attempts |
+| `sync_meta` | Pull cursor (`last_pull_at`) and device id |
 
-- Sanctum bearer token required for protected routes.
-- Validate ownership on the server for every operation.
-- Validate and limit uploaded images/import files.
-- Never log credentials, bearer tokens or sensitive payloads.
-- Use HTTPS and production-safe Laravel configuration.
-- Ensure local backups and caches are treated as sensitive user data.
+SharedPreferences (not SQLite): `last_active_list_id` for cold-start list restore; BCV rates (`bcv_usd_rate`, `bcv_eur_rate`, `bcv_show_eur`, …).
+
+## Currency (USD + Bs BCV)
+
+- Catalog/list prices are stored as **USD**.
+- On every cold start, `ExchangeRateService` hits `https://bcv.today/api/v1/rate.json` and caches USD→Bs (and EUR→Bs).
+- UI shows `$` + `Bs` equivalent; optional setting **Incluir tasa Euro (BCV)** also shows ≈ € via Bs cross-rate.
+- Settings: Listas → ⚙.
+
+## Sync engine
+
+```mermaid
+sequenceDiagram
+  participant UI
+  participant SQLite
+  participant Outbox
+  participant SyncEngine
+  participant API
+
+  UI->>SQLite: mutate
+  UI->>Outbox: enqueue upsert/delete
+  SyncEngine->>SyncEngine: online detected
+  SyncEngine->>API: POST /api/sync/push
+  API-->>SyncEngine: applied + rejected LWW
+  SyncEngine->>Outbox: clear batch
+  SyncEngine->>API: GET /api/sync/pull?since=
+  Note over API: server_time captured BEFORE queries
+  API-->>SyncEngine: changes with updated_at >= since
+  SyncEngine->>SQLite: merge by client_updated_at
+  SyncEngine->>API: upload image_pending
+```
+
+### Rules
+
+1. Mutate SQLite only → enqueue outbox.
+2. Online: push → pull → image uploads.
+3. Conflict: Last-Write-Wins on `client_updated_at`.
+4. Soft deletes via `deleted_at` (tombstones sync).
+5. Pull cursor: `server_time` taken before reads; filter `updated_at >= since`.
+6. User switch/logout: wipe local SQLite to avoid cross-account leakage.
+
+See [sync-contract.md](sync-contract.md) · [sync-engine.md](sync-engine.md).
+
+## Product autocomplete (offline)
+
+1. User types in add-item sheet → `CartRepository.searchProducts` over local SQLite (prefix / contains / token / levenshtein ≤2).
+2. Select hit → fill image, category, unit, base price (overridable for this list line).
+3. Unknown name → `addItemSmart` creates global `products` row (outbox) then `list_items` row.
+4. Both mutations sync via normal push/pull.
+
+## Session / list UX
+
+- `last_active_list_id` in SharedPreferences; `HomeShell` opens it cold-start.
+- `cloneList`: new active list, copy lines as `pending`.
+- `clearCart`: all `in_cart` → `pending`.
+- Category headers: icon + color swatch (neutral fallback) + name + live **Lista €** / **Carrito €** per category; bottom bar = global (FAB endFloat with right padding so totals stay visible).
