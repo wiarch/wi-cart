@@ -5,6 +5,7 @@ import { AppHeader } from '../components/AppHeader'
 import { BottomSheet } from '../components/BottomSheet'
 import { useLiveQuery } from '../hooks/useLiveQuery'
 import { useRates } from '../hooks/useRates'
+import { iconFor } from '../lib/categoryStyle'
 import { formatBs, formatUsd, listTotals, pluralize } from '../lib/money'
 import type { SyncRow } from '../db/schema'
 import {
@@ -38,7 +39,12 @@ export function StoresPage() {
   const [error, setError] = useState<string | null>(null)
   const [rateBusy, setRateBusy] = useState(false)
 
-  const cartAll = useMemo(() => listTotals(items).cart, [items])
+  const cartAll = useMemo(() => {
+    const activeIds = new Set(lists.map((l) => l.id))
+    return listTotals(
+      items.filter((i) => activeIds.has(String(i.shopping_list_id))),
+    ).cart
+  }, [items, lists])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -161,56 +167,54 @@ export function StoresPage() {
             Sin tiendas. Toca + para crear una.
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-2.5">
+          <ul className="flex flex-col gap-3">
             {filtered.map((s) => {
               const nLists = listsFor(s.id).length
               const cart = cartFor(s.id)
               const cartBs = toBs(cart)
+              const Icon = s.icon ? iconFor(String(s.icon)) : StoreIcon
               return (
-                <div
+                <li
                   key={s.id}
-                  className="relative flex flex-col rounded-2xl bg-card p-3 shadow-sm ring-1 ring-forest/5"
+                  className="flex items-center gap-1 rounded-2xl bg-card py-3 pl-3 pr-1 shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
                 >
                   <button
                     type="button"
-                    className="flex min-w-0 flex-1 flex-col text-left"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     onClick={() => nav(`/tiendas/${s.id}`)}
                   >
-                    <div className="flex items-start gap-2">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-field text-forest">
-                        <StoreIcon size={18} />
-                      </div>
-                      <div className="min-w-0 flex-1 pr-5">
-                        <p className="truncate text-sm font-bold text-forest">
-                          {String(s.name)}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-forest-muted">
-                          {pluralize(nLists, 'lista', 'listas')} • Carrito
-                        </p>
-                      </div>
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-field text-forest">
+                      <Icon size={22} />
                     </div>
-                    <div className="mt-3 text-right">
-                      <p className="text-sm font-semibold text-forest">{formatUsd(cart)}</p>
-                      <p className="text-[11px] text-forest-muted">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-base font-bold text-forest">
+                        {String(s.name)}
+                      </p>
+                      <p className="mt-0.5 text-xs text-forest-muted">
+                        {pluralize(nLists, 'lista', 'listas')} • Carrito
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-base font-bold text-forest">
+                        {formatUsd(cart)}
+                      </p>
+                      <p className="text-xs text-forest-muted">
                         {cartBs != null ? formatBs(cartBs) : '— Bs'}
                       </p>
                     </div>
                   </button>
                   <button
                     type="button"
-                    className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full text-forest-muted"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setMenu(s)
-                    }}
+                    className="flex h-10 w-8 shrink-0 items-center justify-center rounded-full text-forest"
+                    onClick={() => setMenu(s)}
                     aria-label="Menú tienda"
                   >
-                    <MoreVertical size={18} />
+                    <MoreVertical size={20} />
                   </button>
-                </div>
+                </li>
               )
             })}
-          </div>
+          </ul>
         )}
       </div>
 
@@ -221,7 +225,7 @@ export function StoresPage() {
           setLocation('')
           setCreateOpen(true)
         }}
-        className="absolute bottom-24 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-forest text-mint shadow-lg"
+        className="absolute bottom-4 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-forest text-mint shadow-lg"
         aria-label="Nueva tienda"
       >
         <Plus size={26} />

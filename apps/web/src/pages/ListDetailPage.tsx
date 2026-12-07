@@ -128,7 +128,7 @@ export function ListDetailPage() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-36">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-28">
         {error ? <p className="mb-2 text-sm text-danger">{error}</p> : null}
 
         <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-forest-muted">
@@ -172,7 +172,7 @@ export function ListDetailPage() {
       </div>
 
       <div
-        className="absolute inset-x-0 bottom-16 z-20 flex gap-2 border-t border-forest/10 bg-mint/95 px-4 pt-3 backdrop-blur"
+        className="absolute inset-x-0 bottom-0 z-20 flex gap-2 border-t border-forest/10 bg-mint/95 px-4 pt-3 backdrop-blur"
         style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
       >
         <button

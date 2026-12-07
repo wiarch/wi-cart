@@ -35,7 +35,7 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-mint px-6 pb-8 pt-[max(48px,env(safe-area-inset-top))]">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-mint px-6 pb-8 pt-[max(24px,env(safe-area-inset-top))]">
       <div className="mx-auto mt-8 w-full max-w-sm">
         <h1 className="text-2xl font-bold text-forest">Crear cuenta</h1>
         <p className="mt-1 text-sm text-forest-muted">

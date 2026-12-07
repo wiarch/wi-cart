@@ -339,7 +339,7 @@ export function InventoryPage() {
       <button
         type="button"
         onClick={() => (tab === 'products' ? openNewProduct() : openNewCategory())}
-        className="absolute bottom-24 right-4 z-20 flex items-center gap-2 rounded-full bg-forest px-5 py-3.5 font-semibold text-mint shadow-lg"
+        className="absolute bottom-4 right-4 z-20 flex items-center gap-2 rounded-full bg-forest px-5 py-3.5 font-semibold text-mint shadow-lg"
       >
         <Plus size={20} />
         {tab === 'products' ? 'Producto' : 'Categoría'}

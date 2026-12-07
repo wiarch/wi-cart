@@ -71,7 +71,7 @@ export function TicketPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-mint">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-mint">
       <header className="flex shrink-0 items-center gap-1 px-3 pb-2 pt-[max(12px,env(safe-area-inset-top))] print:hidden">
         <button
           type="button"
@@ -181,7 +181,7 @@ export function TicketPage() {
       </div>
 
       <div
-        className="absolute inset-x-0 bottom-16 z-20 px-4 pt-2 print:hidden"
+        className="absolute inset-x-0 bottom-0 z-20 px-4 pt-2 print:hidden"
         style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
       >
         <button

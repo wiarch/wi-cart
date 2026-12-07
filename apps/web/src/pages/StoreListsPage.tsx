@@ -36,7 +36,8 @@ export function StoreListsPage() {
     return listTotals(items.filter((i) => ids.has(String(i.shopping_list_id)))).cart
   }, [lists, items])
 
-  const budget = showStoreBudgetEnabled() ? getStoreBudget(storeId) : null
+  const budgetEnabled = showStoreBudgetEnabled()
+  const budget = budgetEnabled ? getStoreBudget(storeId) : null
   const menuList = lists.find((l) => l.id === menuId)
 
   async function onCreate() {
@@ -86,7 +87,9 @@ export function StoreListsPage() {
       <AppHeader title={String(store.name)} backTo="/" showRateSync />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-28">
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div
+          className={`mt-2 grid gap-2 ${budgetEnabled ? 'grid-cols-2' : 'grid-cols-1'}`}
+        >
           <div className="rounded-2xl bg-forest p-4 text-white">
             <p className="text-xs font-semibold text-white/75">Carrito</p>
             <p className="mt-1 text-xl font-extrabold">{formatUsd(cart)}</p>
@@ -94,23 +97,23 @@ export function StoreListsPage() {
               {toBs(cart) != null ? formatBs(toBs(cart)!) : '— Bs'}
             </p>
           </div>
-          <div className="rounded-2xl bg-card p-4 ring-1 ring-forest/8">
-            <p className="text-xs font-semibold text-forest-muted">Presupuesto</p>
-            {budget != null ? (
-              <>
-                <p className="mt-1 text-xl font-extrabold text-forest">
-                  {formatUsd(budget)}
-                </p>
-                <p className="text-xs text-forest-muted">
-                  Disp. {formatUsd(Math.max(0, budget - cart))}
-                </p>
-              </>
-            ) : (
-              <p className="mt-3 text-sm text-forest-muted">
-                Activa en Configuración
-              </p>
-            )}
-          </div>
+          {budgetEnabled ? (
+            <div className="rounded-2xl bg-card p-4 ring-1 ring-forest/8">
+              <p className="text-xs font-semibold text-forest-muted">Presupuesto</p>
+              {budget != null ? (
+                <>
+                  <p className="mt-1 text-xl font-extrabold text-forest">
+                    {formatUsd(budget)}
+                  </p>
+                  <p className="text-xs text-forest-muted">
+                    Disp. {formatUsd(Math.max(0, budget - cart))}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-3 text-sm text-forest-muted">Sin definir</p>
+              )}
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-5 mb-2 flex items-baseline justify-between">
@@ -166,7 +169,7 @@ export function StoreListsPage() {
           setName('')
           setCreateOpen(true)
         }}
-        className="absolute bottom-24 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-forest text-mint shadow-lg"
+        className="absolute bottom-4 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-forest text-mint shadow-lg"
         aria-label="Nueva lista"
       >
         <Plus size={26} />

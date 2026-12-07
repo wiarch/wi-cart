@@ -13,20 +13,67 @@
   --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
 
+/*
+ * Fixed-height viewport chain: html > body > #root > .app-shell.
+ * Height must be definite (not min-height) so inner `flex-1 overflow-y-auto`
+ * regions scroll instead of growing past the screen.
+ */
 html,
 body,
 #root {
   margin: 0;
-  min-height: 100%;
-  min-height: 100dvh;
+  height: 100%;
+  height: 100dvh;
   font-family: var(--font-sans);
   background: var(--color-mint);
   color: var(--color-forest);
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  width: 100%;
+  min-height: 0;
+  background: var(--color-mint);
+  overflow: hidden;
+}
+
+/* Every scroll region: contained momentum scroll, never leak to body. */
+.overflow-y-auto,
+.overflow-x-auto {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  /* Mobile-style: scroll works, scrollbar hidden. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.overflow-y-auto::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Desktop outer stage — phone frame lives in .app-shell */
@@ -42,34 +89,98 @@ body {
   }
 
   #root {
-    display: flex;
+    flex-direction: row;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    overflow: hidden;
   }
-}
 
-.app-shell {
-  width: 100%;
-  min-height: 100dvh;
-  background: var(--color-mint);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-@media (min-width: 768px) {
   .app-shell {
+    flex: 0 1 430px;
     width: 100%;
     max-width: 430px;
-    height: 92vh;
-    max-height: 900px;
-    min-height: 0;
+    height: min(92dvh, 900px);
+    max-height: 100%;
+    background: var(--color-mint);
     border-radius: 32px;
     border: 1px solid rgba(163, 230, 53, 0.15);
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
-    overflow: hidden;
+  }
+}
+
+/* Route transitions (see layout/AppLayout.tsx). */
+@keyframes page-in-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes page-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes page-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.page-enter {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: backwards;
+}
+
+.page-enter-fade {
+  animation-name: page-in-fade;
+}
+
+.page-enter-forward {
+  animation-name: page-in-forward;
+}
+
+.page-enter-back {
+  animation-name: page-in-back;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  .app-shell {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+/* Short desktop windows: use the full height, drop the rounded frame gap. */
+@media (min-width: 768px) and (max-height: 560px) {
+  .app-shell {
+    height: 100dvh;
+    border-radius: 0;
   }
 }

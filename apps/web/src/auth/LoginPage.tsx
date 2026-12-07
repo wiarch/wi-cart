@@ -34,7 +34,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-mint px-6 pb-8 pt-[max(48px,env(safe-area-inset-top))]">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-mint px-6 pb-8 pt-[max(24px,env(safe-area-inset-top))]">
       <div className="mx-auto mt-10 flex w-full max-w-sm flex-col items-center text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-card shadow-sm">
           <span className="text-2xl font-bold text-forest">W</span>
